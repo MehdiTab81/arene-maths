@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arène Maths</title>
+<meta name="claude:search" content="Jeu de quiz de mathématiques pour le collège, de la 6e à la 3e, à projeter en classe ou à jouer seul contre des robots. On choisit un niveau et des chapitres, puis on répond en temps limité à des questions variées, avec figures, graphiques et tableurs. Des questions délicates comptent double et des extraits du brevet comptent triple, avec un podium à la fin. Ressemble à un quiz de classe façon jeu télévisé.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Le quiz de maths en direct pour le collège, de la 6e à la 3e : téléphones, équipes ou solo, mode Boss coopératif, podium et bilan de séance.">
 <meta name="theme-color" content="#EAF1FF">
@@ -719,6 +720,20 @@ body.hurry #tension{opacity:1;animation:vign .5s ease-in-out infinite alternate}
   .fab{display:none}
 }
 @media (min-width:1101px) and (min-height:600px) and (max-width:1400px){#home .parade{display:none}}
+/* Feuille de tableur (barre de formule + grille) */
+.sheet{display:inline-flex;flex-direction:column;gap:6px;max-width:100%;overflow-x:auto;margin:auto;color:#1B2350;font-variant-numeric:tabular-nums}
+.sheet-bar{display:flex;align-items:center;gap:8px;border:1.5px solid #9aa3b5;border-radius:6px;padding:4px 10px;background:#fff;font-size:clamp(1.1rem,2.2vw,1.9rem)}
+.sheet-cell{min-width:2.8em;font-weight:800;border-right:1.5px solid #c9cfdb;padding-right:8px}
+.sheet-fx{font-style:italic;color:#5b6378;border-right:1.5px solid #c9cfdb;padding-right:8px}
+.sheet-f{font-family:ui-monospace,Consolas,monospace;min-width:6em;font-weight:700}
+.sheet-t{border-collapse:collapse;background:#fff;font-size:clamp(1.2rem,2.7vw,2.3rem)}
+.sheet-t th{background:#eef1f6;color:#4a5370;font-weight:700;border:1px solid #c9cfdb;padding:3px 10px}
+.sheet-t td{border:1px solid #c9cfdb;padding:4px 12px;text-align:center;min-width:2.4em;font-weight:700}
+.sheet-t td.sel{outline:3px solid #1f9d55;outline-offset:-2px}
+.sheet-t td.ask{background:#fff1b8;font-weight:900}
+.pill.srcpill{font-weight:700;font-size:.8rem;border-width:2px}
+.srcline{margin:6px 0 0;text-align:center;font-style:italic;font-weight:700;font-size:clamp(.85rem,1.3vw,1.15rem);opacity:.75}
+.mini .sheet-t,.mini .sheet-bar{font-size:.9rem}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -733,7 +748,7 @@ body.hurry #tension{opacity:1;animation:vign .5s ease-in-out infinite alternate}
     <ol class="how" aria-label="Comment ça marche"><li><b>Choisissez</b> le niveau et les chapitres</li><li><b>Ouvrez la salle</b> au tableau</li><li><b>Les élèves scannent</b> le QR code et jouent</li></ol>
     <div class="parade" id="parade" aria-hidden="true"></div>
     <div class="features">
-      <span class="pill">QCM</span><span class="pill">Droite graduée</span><span class="pill">Vrai ou faux</span><span class="pill">Réponse à taper</span><span class="pill">Remettre dans l'ordre</span><span class="pill">Rédaction à glisser</span><span class="pill" style="background:var(--pink);color:#fff">Compte double ×2</span><span class="pill boss">Mode Boss</span><span class="pill">Solo contre des bots</span><span class="pill">Automatismes du brevet</span>
+      <span class="pill">QCM</span><span class="pill">Droite graduée</span><span class="pill">Vrai ou faux</span><span class="pill">Réponse à taper</span><span class="pill">Remettre dans l'ordre</span><span class="pill">Rédaction à glisser</span><span class="pill" style="background:var(--pink);color:#fff">Comptes double ×2 et triple ×3</span><span class="pill">Extraits du brevet</span><span class="pill boss">Mode Boss</span><span class="pill">Solo contre des bots</span><span class="pill">Automatismes du brevet</span>
     </div>
   </div>
 
@@ -808,7 +823,7 @@ body.hurry #tension{opacity:1;animation:vign .5s ease-in-out infinite alternate}
     <div>
       <h2>Options</h2>
       <div style="display:grid;gap:8px">
-        <label class="switch"><input type="checkbox" id="optBonus" checked>Comptes double ×2 et finale triple ×3</label>
+        <label class="switch"><input type="checkbox" id="optBonus" checked>Questions délicates ×2, extraits de brevet ×3</label>
         <label class="switch" title="Droite graduée, vrai ou faux, réponse à taper, remise en ordre, rédaction"><input type="checkbox" id="optMix" checked>Varier les types de questions</label>
         <label class="switch" id="optPhoneL" title="Utile pour les élèves loin du tableau ou qui se reconnectent en cours de question"><input type="checkbox" id="optPhone" checked>Énoncé et figure aussi sur les téléphones</label>
         <label class="switch" title="Chaque bonne réponse retire des points de vie au monstre. Il faut environ 60 % de réussite pour le mettre K.O."><input type="checkbox" id="optBoss">Mode Boss : affronter un monstre</label>
@@ -3620,6 +3635,240 @@ CHAPTERS.forEach(c=>{c.questions=c.questions.map(q=>{
   return q})});
 }
 
+/* Anti-spoil 5e : empreintes des signatures des évaluations (aucun texte). Généré par antispoil_5e.py */
+const SPOIL5={L:[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 36, 40],H:new Set([5863315, 12768057, 14047047, 14141529, 26268135, 81962623, 125768864, 129490353, 131597656, 152072850, 160972856, 163993942, 189365077, 189401080, 192515316, 193433438, 193434296, 193434428, 193434461, 193434560, 193435385, 193435418, 193435517, 193435649, 193435682, 193436474, 193436639, 193436672, 193436674, 193437662, 193437695, 193437827, 193438883, 193438916, 193439741, 193439906, 193440191, 193440995, 193489876, 193493757, 193497193, 193500683, 193505054, 193508423, 194040771, 195226692, 195391428, 197016952, 197598534, 200575808, 210445327, 222090357, 232026149, 232673015, 254496697, 256410356, 256633843, 259790557, 268713469, 274347286, 281257929, 290981187, 303172838, 330306519, 343663124, 355973379, 367900065, 390068487, 417848983, 422098275, 434187495, 481951784, 526055895, 535500634, 578654433, 652589500, 652589632, 653236340, 653236341, 658836400, 746100288, 754474213, 817555577, 857851376, 902435393, 902438762, 902439306, 902442131, 902446623, 902452238, 902454484, 902455607, 902457853, 916227399, 946088790, 948753663, 1024359605, 1073224730, 1110750493, 1143470033, 1151495518, 1179744075, 1261901471, 1266259938, 1266260004, 1272318224, 1298188655, 1374532970, 1441213346, 1449362706, 1497015678, 1506702966, 1524141014, 1535669534, 1548858942, 1549777174, 1562629445, 1597489954, 1667160049, 1675401767, 1680269879, 1691440937, 1702005933, 1746102637, 1746109171, 1824864099, 1856813088, 1928719970, 1944057502, 1960307782, 2016401204, 2023414175, 2049736471, 2049736475, 2065663932, 2077449272, 2088151081, 2088288550, 2088288616, 2088290860, 2088290893, 2088431703, 2088488628, 2088560502, 2088702348, 2088771768, 2090225637, 2090374551, 2090472873, 2090485714, 2090500046, 2101136030, 2128321512, 2145484451, 2169520483, 2187328264, 2199068437, 2232334353, 2344111672, 2349742705, 2363369712, 2368113395, 2403668077, 2413185808, 2452321168, 2468332633, 2481830595, 2493525568, 2547858562, 2591180002, 2718363225, 2718398100, 2741138844, 2763483915, 2776032042, 2799820261, 2832391728, 2851959487, 2980917027, 2998740900, 3002008678, 3023319692, 3052010185, 3108184121, 3207154369, 3235525438, 3248625551, 3248627919, 3258309705, 3278948362, 3378206002, 3429716943, 3462318345, 3522321373, 3581272524, 3623668488, 3685838069, 3691944283, 3742477345, 3875095540, 3886590204, 3925618605, 4045700035, 4047417723, 4106429989, 4106430022, 4107077020, 4125125695, 4133402902, 4273468661, 4290899756])};
+/* Une question de 5e qui reprend une expression, une valeur, un nom ou un contexte des évaluations 5e3/5e8 (ou de leurs séries)
+   est écartée. Passer SPOIL5_ON à false quand ces évaluations sont passées. */
+const SPOIL5_ON=true;
+const spoil5=t=>{if(!SPOIL5_ON)return false;
+  const s=String(t).replace(/[  ]/g,' ').replace(/−/g,'-').replace(/×/g,'*').replace(/’/g,"'").replace(/\s+/g,' ').toLowerCase(),n=s.length,W=/[\p{L}\p{N}_,]/u;
+  const ends=new Set();for(let e=0;e<=n;e++)if(e===n||!W.test(s[e]))ends.add(e);
+  for(let i=0;i<n;i++){if(i>0&&W.test(s[i-1]))continue;
+    for(const L of SPOIL5.L){if(!ends.has(i+L))continue;let h=5381;for(let k=i;k<i+L;k++)h=(((h<<5)+h)+s.charCodeAt(k))>>>0;if(SPOIL5.H.has(h))return true}}
+  return false};
+const spoilQ=q=>spoil5([q.prompt,...(q.opts||[]).filter(x=>x!=null),q.exp,...(q.items||[]),q.fig&&q.fig.caption||''].join(' ‖ '));
+/* ================= Ajouts de décembre 2026 : notions travaillées en 5e, 4e et 3e =================
+   Questions « délicates » : w:2 (compte double) ; extraits de brevet : w:3 (compte triple) et src (origine).
+   Les extraits de brevet sont adaptés au format d'une question unique (valeurs et contextes d'origine). */
+const DX=(w,x={})=>Object.assign({w,time:w===3?90:60},x);                       // question délicate
+const BV=(src,w=3,x={})=>Object.assign({w,src:'D’après le brevet '+src,time:w===3?90:w===2?60:30},x); // extrait de brevet
+const BB=(w=3,x={})=>Object.assign({w,src:'D’après le brevet blanc de décembre 2026',time:w===3?90:w===2?60:30},x);
+const ajoute=(id,qs)=>{const c=CHAPTERS.find(x=>x.id===id);if(!c)throw new Error('chapitre inconnu : '+id);qs.forEach(q=>c.questions.push(q))};
+
+/* ---------- Figures : nouveaux éléments (cercle, médiatrice, étiquette centrée, codage) et feuille de tableur ---------- */
+figExtraItem=(old=>function(it,X,Y){
+  const pt=p=>[+X(p[0]),+Y(p[1])];
+  if(it.t==='circ'){const a=pt(it.c),b=pt([it.c[0]+it.r,it.c[1]]);return `<circle class="arcm" cx="${a[0]}" cy="${a[1]}" r="${(b[0]-a[0]).toFixed(1)}"/>`}
+  if(it.t==='medl'){const a=pt(it.a),b=pt(it.b);return `<line class="axis" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
+  if(it.t==='lblc'){const a=pt(it.p);return `<text x="${a[0]}" y="${a[1]+6}" text-anchor="middle" font-size="${it.big?26:it.small?15:18}">${esc(it.s)}</text>`}
+  if(it.t==='code'){const a=pt(it.a),b=pt(it.b),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-u[1],u[0]];
+    let s='';for(let k=0;k<(it.n||1);k++){const o=(k-((it.n||1)-1)/2)*6,c=[m[0]+u[0]*o,m[1]+u[1]*o];s+=`<line class="mark" x1="${(c[0]-n[0]*7).toFixed(1)}" y1="${(c[1]-n[1]*7).toFixed(1)}" x2="${(c[0]+n[0]*7).toFixed(1)}" y2="${(c[1]+n[1]*7).toFixed(1)}"/>`}return s}
+  return old(it,X,Y)})(figExtraItem);
+/* Feuille de calcul : barre de formule (cellule, fx, formule), en-têtes de colonnes et de lignes, cellule sélectionnée encadrée */
+function renderSheet(f){
+  const cols=f.rows[0].length,L='ABCDEFGHIJKL';
+  let o=`<div class="sheet"><div class="sheet-bar"><span class="sheet-cell">${esc(f.sel||'')}</span><span class="sheet-fx">fx</span><span class="sheet-f">${esc(f.formula||'')}</span></div><table class="sheet-t"><tr><th></th>`;
+  for(let j=0;j<cols;j++)o+=`<th>${L[j]}</th>`;o+='</tr>';
+  f.rows.forEach((r,i)=>{o+=`<tr><th>${i+1}</th>`;r.forEach((c,j)=>{const ref=L[j]+(i+1);o+=`<td class="${ref===f.sel?'sel':''}${c==='?'?' ask':''}">${esc(c)}</td>`});o+='</tr>'});
+  return o+'</table></div>';
+}
+const SHEET=(rows,sel,formula,alt)=>({kind:'sheet',rows,sel,formula,alt:alt||'Feuille de calcul'});
+/* Petites aides pour les figures géométriques : point + nom */
+const PN=(p,s,dx=-6,dy=-10)=>[{t:'dot',p},{t:'lbl',p,s,dx,dy}];
+const GEO=(w,h,items,caption,alt)=>({w,h,grid:false,caption,alt:alt||'Figure géométrique',items});
+
+/* ================= 5e ================= */
+/* Nouveau chapitre : médiatrice et cercle circonscrit */
+CHAPTERS.splice(CHAPTERS.findIndex(c=>c.id==='n5-tri')+1,0,ch('5e','n5-med','Espace et géométrie','Médiatrice et cercle circonscrit','Équidistance, construction au compas, centre du cercle circonscrit',30,[
+ Q("La médiatrice d'un segment [AB] est la droite…",["perpendiculaire à [AB] en son milieu","parallèle à [AB] passant par son milieu","perpendiculaire à [AB] passant par A","qui passe par A et par B"],"La médiatrice coupe [AB] en son milieu et à angle droit."),
+ Q("Le point M est sur la médiatrice de [AB]. Que peut-on affirmer ?",["MA = MB","MA = AB","M est le milieu de [AB]","MA + MB = AB"],"Tout point de la médiatrice est à égale distance des extrémités du segment : MA = MB."),
+ Q("Pour tracer la médiatrice de [AB] au compas, on trace des arcs de même rayon centrés…",["en A et en B","en A seulement","au milieu de [AB]","sur la droite (AB), n'importe où"],"Avec le même écartement, on pique en A puis en B : les deux points d'intersection des arcs sont sur la médiatrice."),
+ Q("Le cercle circonscrit à un triangle passe par…",["les trois sommets du triangle","les milieux des trois côtés","un seul sommet du triangle","le milieu du plus grand côté seulement"],"Circonscrit : le cercle « entoure » le triangle en passant par ses trois sommets."),
+ Q("O est le centre du cercle circonscrit au triangle EFG. Que peut-on affirmer ?",["OE = OF = OG","OE = EF","O est le milieu de [EF]","OE + OF = OG"],"O est sur les trois médiatrices, donc il est à la même distance des trois sommets : c'est le rayon du cercle."),
+ Q("Combien de médiatrices faut-il tracer au minimum pour trouver le centre du cercle circonscrit ?",["2","1","3","4"],"Deux médiatrices suffisent : leur point d'intersection est aussi sur la troisième."),
+ Q("Un point équidistant de A et de B est…",["sur la médiatrice de [AB]","sur le segment [AB]","forcément le milieu de [AB]","sur la droite (AB)"],"Équidistant de A et B signifie MA = MB : c'est la caractérisation de la médiatrice. Le milieu en est un exemple, pas le seul."),
+ Q("On veut placer une fontaine à la même distance de trois maisons J, K et N. On la place…",["à l'intersection des médiatrices du triangle JKN","au milieu de [JK]","sur le segment [KN]","devant la maison J"],"La fontaine doit être équidistante de J, K et N : c'est le centre du cercle circonscrit, à l'intersection des médiatrices."),
+ VF("Si MA = MB, alors M est sur la médiatrice de [AB].",true,"C'est la propriété réciproque : un point équidistant de A et de B est sur la médiatrice de [AB]."),
+ VF("Tout point de la médiatrice de [AB] est le milieu de [AB].",false,"Un seul point de la médiatrice est le milieu de [AB]. Les autres sont simplement à égale distance de A et de B."),
+ VF("Les trois médiatrices d'un triangle se coupent toujours en un même point.",true,"Elles sont concourantes : ce point est le centre du cercle circonscrit."),
+ VF("Le centre du cercle circonscrit est toujours à l'intérieur du triangle.",false,"Pour un triangle qui a un angle obtus, il est à l'extérieur du triangle."),
+ O("Remets dans l'ordre la construction de la médiatrice de [AB] au compas",["Pointe du compas en A : tracer un arc de chaque côté de [AB]","Même écartement, pointe en B : tracer deux arcs qui coupent les premiers","Repérer les deux points d'intersection des arcs","Tracer la droite qui passe par ces deux points"],"Les deux points d'intersection sont équidistants de A et de B : la droite qui les joint est la médiatrice."),
+]));
+ajoute('n5-med',[
+ Q("Sur la figure, la droite (d) est la médiatrice de [AB] et MA = 4,7 cm. Combien mesure MB ?",["4,7 cm","9,4 cm","2,35 cm","On ne peut pas savoir"],"M est sur la médiatrice de [AB], donc MA = MB = 4,7 cm.",{fig:GEO(12,8,[{t:'line',a:[2,2],b:[10,2]},{t:'medl',a:[6,0.3],b:[6,7.7]},{t:'right',v:[6,2],p:[10,2],q:[6,7]},{t:'code',a:[2,2],b:[6,2],n:2},{t:'code',a:[6,2],b:[10,2],n:2},{t:'line',a:[2,2],b:[6,6.5],c:'acc'},{t:'line',a:[10,2],b:[6,6.5]},...PN([2,2],'A',-20,18),...PN([10,2],'B',8,18),...PN([6,6.5],'M',10,-6),{t:'lbl',p:[6,0.4],s:'(d)',dx:8,dy:0},{t:'lbl',p:[3.4,4.4],s:'4,7 cm',dx:-62,dy:0}],null,'Médiatrice (d) de [AB] et point M sur (d)')}),
+]);
+
+/* Triangles : extraits de brevet (angles, triangle isocèle) */
+ajoute('n5-tri',[
+ QS("Le triangle CBF est isocèle en B et l'angle BCF mesure 74°. Combien mesure l'angle CBF (en degrés) ?",32,"Isocèle en B : les angles à la base sont égaux, BFC = BCF = 74°. Somme des angles : CBF = 180 − 74 − 74 = 32°.",BV('Polynésie 2026',2,{unit:'°'})),
+ Q("Un triangle a deux angles de 45° et 90°. Quelle est sa nature ?",["rectangle et isocèle","rectangle seulement","isocèle seulement","équilatéral"],"Troisième angle : 180 − 45 − 90 = 45°. Il a un angle droit et deux angles égaux : il est rectangle et isocèle."),
+ VF("Avec des longueurs de 4 cm, 6 cm et 10 cm, on obtient un triangle aplati : les trois points sont alignés.",true,"4 + 6 = 10 : la plus grande longueur est égale à la somme des deux autres, le triangle est aplati."),
+]);
+/* Calcul littéral et équations : extraits de brevet */
+ajoute('n5-litt',[
+ Q("Un rectangle a pour longueur 3x + 1 et pour largeur x − 2 (avec x ≥ 5). Quelle expression donne son périmètre ?",["8x − 2","4x − 1","8x + 2","6x − 1"],"P = 2 × (3x + 1 + x − 2) = 2 × (4x − 1) = 8x − 2. Erreur fréquente : oublier de doubler (4x − 1).",BV('Polynésie 2026',3)),
+ QS("Un rectangle a pour longueur 3x + 1 et pour largeur x − 2. Calcule son périmètre pour x = 10.",78,"Pour x = 10 : longueur 3 × 10 + 1 = 31, largeur 10 − 2 = 8. Périmètre : 2 × (31 + 8) = 78.",BV('Polynésie 2026',2)),
+ VF("Pour x = 7, les expressions 8x − 2 et 6x + 9 ont la même valeur.",false,"Avec x = 7 : 8x − 2 vaut 56 − 2 = 54 et 6x + 9 vaut 42 + 9 = 51. Comme 54 ≠ 51, l'égalité est fausse pour x = 7.",BV('Polynésie 2026',2)),
+ QS("Programme : choisir un nombre, le multiplier par 3, ajouter 15, diviser par 3, soustraire le nombre de départ. Quel résultat obtient-on avec 4 ?",5,"4 × 3 = 12 ; 12 + 15 = 27 ; 27 ÷ 3 = 9 ; 9 − 4 = 5.",BV('Amérique du Nord 2025',2)),
+ QS("Programme : choisir un nombre ; calculer ce nombre moins 1, puis ce nombre moins 6 ; multiplier les deux résultats ; ajouter 5. Quel résultat obtient-on avec 10 ?",41,"10 − 1 = 9 et 10 − 6 = 4 ; 9 × 4 = 36 ; 36 + 5 = 41.",BV('Amérique du Nord 2025',2)),
+ QS("Un rectangle ABCD a pour largeur AD = x et pour longueur AB = 16 − 2x. Calcule AB pour x = 1,5.",13,"AB = 16 − 2 × 1,5 = 16 − 3 = 13 cm.",BV('Asie 2025',2,{unit:'cm'})),
+ Q("Rectangle : AD = x et AB = 16 − 2x. Carré EFGH : EF = 2x. Pour x = 1,5, que peut-on dire des périmètres ?",["Rectangle : 29 cm, carré : 12 cm, ils sont différents","Ils sont égaux à 29 cm","Rectangle : 14,5 cm, carré : 6 cm","Ils sont égaux à 12 cm"],"Rectangle : AB = 13, P = 2 × (1,5 + 13) = 29 cm. Carré : côté 3, P = 4 × 3 = 12 cm. Ils sont différents.",BV('Asie 2025',3)),
+]);
+
+/* Symétries : la 5e revoit la symétrie axiale en même temps que la symétrie centrale */
+Object.assign(CHAPTERS.find(c=>c.id==='n5-sym'),{title:'Symétries axiale et centrale',sub:'Construire, axes et centre de symétrie, propriétés'});
+
+/* ================= 4e ================= */
+ajoute('n4-stat',[
+ QS("Déterminer la médiane de la série : 8 ; 19 ; 12 ; 3 ; 12 ; 25 ; 3 ; 11 ; 1.",11,"On range : 1 ; 3 ; 3 ; 8 ; 11 ; 12 ; 12 ; 19 ; 25. Il y a 9 valeurs : la médiane est la 5e, 11.",BV('Amérique du Nord 2026',1)),
+ QS("Déterminer la médiane de la série : 12 ; 9 ; 7 ; 23 ; 9 ; 25 ; 7.",9,"On range : 7 ; 7 ; 9 ; 9 ; 12 ; 23 ; 25. Il y a 7 valeurs : la médiane est la 4e, 9.",BV('Polynésie 2026',1)),
+ Q("Série : 7 ; 18 ; 12 ; 13 ; 15. Quelle affirmation est vraie ?",["La moyenne est 13","L'étendue est 8","La médiane est 12","La moyenne est 53"],"Moyenne : (7 + 18 + 12 + 13 + 15) ÷ 5 = 65 ÷ 5 = 13. Étendue : 18 − 7 = 11. Médiane (série rangée 7 ; 12 ; 13 ; 15 ; 18) : 13.",BV('Asie 2025',2)),
+]);
+ajoute('n4-prop',[
+ QS("Louise et Hillal partent ensemble sur un parcours de 13,5 km, Louise à 12 km/h et Hillal à 10 km/h. Quelle distance (en km) les sépare quand Louise franchit l'arrivée ?",2.25,"Louise met 13,5 ÷ 12 = 1,125 h. Pendant ce temps, Hillal parcourt 10 × 1,125 = 11,25 km. Écart : 13,5 − 11,25 = 2,25 km.",BV('Amérique du Nord 2025',3,{unit:'km'})),
+ QS("Un poisson coûte 15 € et un aquarium 40 €. Le vendeur fait une remise de 15 % sur le prix total. Combien paie la famille (en €) ?",46.75,"Total : 15 + 40 = 55 €. Remise de 15 % : on multiplie par 0,85. 55 × 0,85 = 46,75 €.",BV('Asie 2025',2,{unit:'€'})),
+ QS("Une IA reconnaît correctement 5 600 images sur 8 000 images de véhicules. Quel est son pourcentage de réussite ?",70,"5 600 ÷ 8 000 = 0,7, soit 70 %.",BV('Amérique du Nord 2026',2,{unit:'%'})),
+ Q("Pour 10 000 m², il faut 80 kg de blé. Quelle masse de blé faut-il pour un champ de 48 600 m² ?",["388,8 kg","3 888 kg","38,88 kg","486 kg"],"Il faut 80 ÷ 10 000 = 0,008 kg par m². 48 600 × 0,008 = 388,8 kg.",BV('Centres étrangers 2025',2)),
+ Q("Blé : 388,8 kg à 1,40 €/kg ; seigle : 291,6 kg à 1,30 €/kg ; pois : 243 kg à 2,10 €/kg. Combien coûtent les graines ?",["1 433,70 €","1 500 €","4,80 €","1 340,10 €"],"388,8 × 1,4 = 544,32 ; 291,6 × 1,3 = 379,08 ; 243 × 2,1 = 510,30. Total : 1 433,70 € (le budget de 1 500 € suffit).",BV('Centres étrangers 2025',3)),
+ Q("Un trajet a duré 22 h 10 min, dont 2 h 20 min d'attente. Quelle est la durée des vols ?",["19 h 50 min","20 h 10 min","19 h 90 min","24 h 30 min"],"22 h 10 min − 2 h 20 min : 10 min − 20 min ne se fait pas, on emprunte une heure. 21 h 70 min − 2 h 20 min = 19 h 50 min.",BV('Polynésie 2026',2)),
+ Q("La balle parcourt 17 m en 0,68 s. Quelle est sa vitesse moyenne ?",["90 km/h","25 km/h","11,56 km/h","61,2 km/h"],"v = 17 ÷ 0,68 = 25 m/s. En 1 h = 3 600 s : 25 × 3 600 = 90 000 m, soit 90 km/h.",BB(3)),
+ QS("La vitesse d'une balle passe de 90 km/h à 72 km/h. De quel pourcentage a-t-elle diminué ?",20,"Baisse : 90 − 72 = 18 km/h. 18 ÷ 90 = 0,2, soit 20 %.",BB(3,{unit:'%'})),
+]);
+ajoute('n4-pyth',[
+ Q("Le triangle AED a pour côtés AD = 7,3 cm, AE = 5,5 cm et DE = 4,8 cm. Est-il rectangle ?",["Oui, il est rectangle en E","Oui, il est rectangle en A","Oui, il est rectangle en D","Non, il n'est pas rectangle"],"Le plus grand côté est [AD]. AD² = 7,3² = 53,29 et AE² + DE² = 30,25 + 23,04 = 53,29. AD² = AE² + DE², donc d'après la réciproque du théorème de Pythagore, AED est rectangle en E (le sommet opposé à [AD]).",BV('Amérique du Nord 2026',2)),
+ QS("Le triangle CDE est rectangle en D, avec CD = 21,6 cm et CE = 29,1 cm. Combien mesure DE (en cm) ?",19.5,"Le triangle CDE est rectangle en D, donc d'après le théorème de Pythagore : CE² = CD² + DE². 29,1² = 21,6² + DE² ⟹ DE² = 846,81 − 466,56 = 380,25 donc DE = √380,25 = 19,5 cm.",BV('Asie 2025',3,{unit:'cm'})),
+ QS("Un champ ABC est rectangle en B, avec AB = 600 m et BC = 450 m. Combien mesure AC (en m) ?",750,"Le triangle ABC est rectangle en B, donc d'après le théorème de Pythagore : AC² = AB² + BC². AC² = 600² + 450² = 360 000 + 202 500 = 562 500 donc AC = √562 500 = 750 m.",BV('Centres étrangers 2025',2,{unit:'m'})),
+ QS("Le triangle ABC est rectangle en B, avec AC = 50 m et BC = 30 m. Combien mesure AB (en m) ?",40,"Le triangle ABC est rectangle en B, donc d'après le théorème de Pythagore : AC² = AB² + BC². 50² = AB² + 30² ⟹ AB² = 2 500 − 900 = 1 600 donc AB = √1 600 = 40 m.",BV('Amérique du Nord 2025',2,{unit:'m'})),
+ QS("Au padel, le serveur est en A. La balle touche le sol en L. Le triangle AKL est rectangle en K, avec AK = 15 m et KL = 8 m. Combien mesure AL (en m) ?",17,"Le triangle AKL est rectangle en K, donc d'après le théorème de Pythagore : AL² = AK² + KL². AL² = 15² + 8² = 225 + 64 = 289 donc AL = √289 = 17 m.",BB(2,{unit:'m'})),
+]);
+ajoute('n4-cos',[
+ Q("Le triangle BGF est rectangle en G, avec BF = 4 cm et BG = 2 cm. Combien mesure l'angle FBG ?",["60°","30°","45°","26,6°"],"Dans le triangle BGF rectangle en G, [BG] est le côté adjacent à l'angle B et [BF] l'hypoténuse : cos(FBG) = BG ÷ BF = 2 ÷ 4 = 0,5, donc FBG = 60°.",BV('Polynésie 2026',2)),
+]);
+ajoute('n4-thal',[
+ QS("Les points C, F, D sont alignés, ainsi que C, G, E, et (GF) // (DE). CD = 21,6 cm, FC = 17,2 cm et DE = 19,5 cm. Combien mesure GF, arrondi au dixième (en cm) ?",15.5,"Les points C, F, D d'une part et C, G, E d'autre part sont alignés, et (GF) // (DE), donc d'après le théorème de Thalès : CF/CD = CG/CE = GF/DE soit 17,2/21,6 = CG/CE = GF/19,5. GF = (17,2 × 19,5) ÷ 21,6 ≈ 15,5 cm.",BV('Asie 2025',3,{unit:'cm'})),
+ QS("C, D, B sont alignés, ainsi que C, E, A, et (DE) // (AB). CB = 450 m, CD = 270 m et AB = 600 m. Combien mesure DE (en m) ?",360,"Les points C, D, B d'une part et C, E, A d'autre part sont alignés, et (DE) // (AB), donc d'après le théorème de Thalès : CD/CB = CE/CA = DE/AB soit 270/450 = CE/CA = DE/600. DE = (270 × 600) ÷ 450 = 360 m.",BV('Centres étrangers 2025',3,{unit:'m'})),
+]);
+ajoute('n4-esp',[
+ Q("Une médaille est un cylindre de diamètre 8,5 cm et de hauteur 0,92 cm. Son volume, arrondi au dixième, est…",["52,2 cm³","208,8 cm³","24,6 cm³","12,3 cm³"],"Rayon : 8,5 ÷ 2 = 4,25 cm. V = π × 4,25² × 0,92 ≈ 52,2 cm³. Erreur fréquente : prendre le diamètre au lieu du rayon (208,8).",BV('Polynésie 2026',2)),
+ QS("Une médaille d'argent a un volume de 52,2 cm³. L'argent a une masse volumique de 10,5 g/cm³. Quelle est sa masse, arrondie au gramme ?",548,"Chaque cm³ pèse 10,5 g : 52,2 × 10,5 = 548,1, soit environ 548 g.",BV('Polynésie 2026',3,{unit:'g'})),
+]);
+
+/* ================= 3e ================= */
+ajoute('calc',[
+ Q("Calculer A = 2/3 + 3/4.",["17/12","5/7","5/12","6/12"],"Même dénominateur 12 : 8/12 + 9/12 = 17/12. On n'additionne pas les dénominateurs.",BV('Amérique du Nord 2026',1)),
+ QS("Calculer : 14 − (−9 + 5) + (6 − 10).",14,"Parenthèses : −9 + 5 = −4 et 6 − 10 = −4. Puis 14 − (−4) + (−4) = 14 + 4 − 4 = 14.",BB(1)),
+ QS("Combien valent les trois septièmes de 147 ?",63,"147 ÷ 7 = 21, puis 3 × 21 = 63.",BB(1)),
+]);
+ajoute('arith',[
+ Q("Quelle est la décomposition de 1 050 en produit de facteurs premiers ?",["2 × 3 × 5² × 7","2 × 5 × 105","2 × 3 × 5 × 35","10 × 105"],"1 050 = 2 × 525 = 2 × 3 × 175 = 2 × 3 × 5 × 35 = 2 × 3 × 5 × 5 × 7. 105 et 35 ne sont pas premiers.",BV('Amérique du Nord 2025',1)),
+ Q("Quelle est la décomposition de 120 en produit de facteurs premiers ?",["2³ × 3 × 5","2 × 3 × 4 × 5","15 × 2 × 2 × 2","2² × 3 × 10"],"120 = 2 × 60 = 2 × 2 × 30 = 2 × 2 × 2 × 15 = 2³ × 3 × 5. 4, 10 et 15 ne sont pas premiers.",BV('Centres étrangers 2025',1)),
+ Q("Donner un diviseur de 387 autre que 1 et lui-même.",["9","2","5","4"],"3 + 8 + 7 = 18 est divisible par 9, donc 387 aussi : 387 = 9 × 43.",BV('Amérique du Nord 2026',1)),
+ QS("Un magasin a 350 poissons A et 300 poissons B. Il fait des lots identiques en utilisant tous les poissons. Nombre maximal de lots ?",50,"350 = 2 × 5² × 7 et 300 = 2² × 3 × 5². Le plus grand diviseur commun est 2 × 5² = 50 : on peut faire 50 lots.",BV('Asie 2025',3)),
+ Q("350 poissons A et 300 poissons B sont répartis en 50 lots identiques. Que contient chaque lot ?",["7 poissons A et 6 poissons B","6 poissons A et 7 poissons B","5 poissons A et 5 poissons B","35 poissons A et 30 poissons B"],"350 ÷ 50 = 7 et 300 ÷ 50 = 6.",BV('Asie 2025',2)),
+ QS("Un toit de 840 cm sur 600 cm est couvert de panneaux carrés identiques, les plus grands possibles, sans découpe ni espace. Côté d'un panneau (en cm) ?",120,"Le côté doit diviser 840 et 600. 840 = 2³ × 3 × 5 × 7 et 600 = 2³ × 3 × 5², plus grand diviseur commun : 2³ × 3 × 5 = 120 cm.",BB(2,{unit:'cm'})),
+ QS("Un toit de 840 cm sur 600 cm est couvert de panneaux carrés de 120 cm de côté. Combien faut-il de panneaux ?",35,"840 ÷ 120 = 7 panneaux en longueur et 600 ÷ 120 = 5 en largeur : 7 × 5 = 35 panneaux.",BB(3)),
+ QS("Toit de 8,40 m × 6,00 m : 35 panneaux vendus par lots de 4 à 420 € ; kits de fixation à 65 € couvrant 8 m² chacun (kits entiers) ; pose à 35 € le m². Coût total du chantier (en €) ?",5999,"Lots : 35 ÷ 4 = 8,75, donc 9 lots : 9 × 420 = 3 780 €. Aire : 8,4 × 6 = 50,4 m² ; 50,4 ÷ 8 = 6,3, donc 7 kits : 455 €. Pose : 50,4 × 35 = 1 764 €. Total : 3 780 + 455 + 1 764 = 5 999 €.",BB(3,{unit:'€',time:150})),
+]);
+ajoute('litt',[
+ Q("Une écriture factorisée de 4x² − 1 est…",["(2x − 1)(2x + 1)","(4x − 1)(4x + 1)","4(x − 1)(x + 1)","(2x − 1)²"],"4x² − 1 = (2x)² − 1² = (2x − 1)(2x + 1).",BV('Centres étrangers 2025',1)),
+ Q("Développer et réduire B = 4y(3y − 1).",["12y² − 4y","12y − 4y","12y² − 1","7y² − 4y"],"4y × 3y = 12y² et 4y × (−1) = −4y.",BV('Polynésie 2026',1)),
+ Q("Programme A : choisir un nombre, multiplier par 3, ajouter 15, diviser par 3, soustraire le nombre de départ. Quel résultat donne-t-il ?",["Toujours 5","Toujours le nombre de départ","Toujours 15","Le triple du nombre de départ"],"Avec x : (3x + 15) ÷ 3 − x = x + 5 − x = 5. Le résultat est toujours 5.",BV('Amérique du Nord 2025',3)),
+ Q("Programme A donne toujours 5. Programme B donne (x − 1)(x − 6) + 5. Pour quels nombres les deux programmes donnent-ils le même résultat ?",["1 et 6","−1 et −6","5 seulement","0 et 7"],"(x − 1)(x − 6) + 5 = 5 ⟺ (x − 1)(x − 6) = 0 : équation produit nul, x = 1 ou x = 6.",BV('Amérique du Nord 2025',3)),
+ Q("Programme : choisir un nombre, le multiplier par −2, ajouter 4, multiplier le résultat par 4. Avec x, on obtient…",["−8x + 16","−8x + 4","−2x + 16","8x − 16"],"(−2x + 4) × 4 = −8x + 16.",BV('Centres étrangers 2025',2)),
+]);
+ajoute('equa',[
+ QS("Résoudre l'équation 5x − 15 = 20.",7,"5x = 20 + 15 = 35, donc x = 35 ÷ 5 = 7.",BV('Amérique du Nord 2026',1)),
+ QS("Résoudre l'équation 8x − 2 = 6x + 9.",5.5,"8x − 6x = 9 + 2, donc 2x = 11 et x = 5,5.",BV('Polynésie 2026',2)),
+ QS("Rectangle : AD = x et AB = 16 − 2x. Carré : côté 2x. Pour quelle valeur de x les deux périmètres sont-ils égaux ?",3.2,"Rectangle : 2(x + 16 − 2x) = −2x + 32. Carré : 4 × 2x = 8x. −2x + 32 = 8x ⟺ 32 = 10x ⟺ x = 3,2.",BV('Asie 2025',3)),
+ QS("Résoudre l'équation −8x + 16 = 4.",1.5,"−8x = 4 − 16 = −12, donc x = −12 ÷ (−8) = 1,5.",BV('Centres étrangers 2025',2)),
+]);
+ajoute('fonc',[
+ QS("On considère f(x) = (x − 1)(x + 3). Calculer f(−4).",5,"f(−4) = (−4 − 1)(−4 + 3) = (−5) × (−1) = 5.",BV('Amérique du Nord 2026',2)),
+ QS("On considère g(x) = 2x + 1. Quel est l'antécédent de 2 par g ?",0.5,"On résout 2x + 1 = 2 : 2x = 1, donc x = 0,5.",BV('Amérique du Nord 2026',2)),
+ Q("f(x) = 3x − 5. Quelle est l'image de 4 par f ?",["7","3","12","29"],"f(4) = 3 × 4 − 5 = 12 − 5 = 7.",BV('Polynésie 2026',1)),
+ Q("La feuille donne les images par g(x) = 2x + 1. Quelle formule saisir en B3, puis étirer vers la droite ?",["=2*B1+1","=2*B2+1","=2*A1+1","=2*x+1"],"La valeur de x est dans la ligne 1, même colonne : =2*B1+1. En étirant, B1 devient C1, D1…",BV('Amérique du Nord 2026',2,{fig:SHEET([['x','0','1','2','3','4'],['f(x)','−3','0','5','12','21'],['g(x)','?','','','','']],'B3','','Tableur : ligne 1 les valeurs de x, ligne 3 les images par g')})),
+ Q("f(x) = (x − 1)(x + 3) et g(x) = 2x + 1. Quelles sont les solutions de f(x) = g(x) ?",["−2 et 2","2 seulement","1 et −3","0 et 4"],"(x − 1)(x + 3) = x² + 2x − 3. x² + 2x − 3 = 2x + 1 ⟺ x² = 4 ⟺ x = 2 ou x = −2.",BV('Amérique du Nord 2026',3)),
+ Q("Nour veut calculer 8x − 2 en B2 (x est en A2), puis étirer vers le bas. Quelle formule saisit-elle ?",["=8*A2-2","=8*5-2","=8*B2-2","=8*A1-2"],"La valeur de x de la même ligne est en A2 : =8*A2-2. En étirant vers le bas, A2 devient A3, A4…",BV('Polynésie 2026',2,{fig:SHEET([['x','Périmètre de ABCD','Périmètre de IJK'],['5','?','39'],['6','','45'],['7','','51']],'B2','','Tableur : colonne A les valeurs de x')})),
+]);
+ajoute('aff',[
+ Q("La fonction affine f est représentée ci-contre. Son expression est…",["f(x) = −2x + 4","f(x) = 2x + 4","f(x) = 4x − 2","f(x) = −4x + 2"],"La droite coupe l'axe des ordonnées en 4 (b = 4) et descend de 2 quand x augmente de 1 (a = −2).",BV('Asie 2025',2,{fig:{kind:'graph',x:[-2,4],y:[-3,6],line:{m:-2,p:4},alt:'Droite passant par (0 ; 4) et (2 ; 0)'}})),
+]);
+ajoute('proba',[
+ Q("Une urne contient 40 boules : 5 rouges, 20 vertes et 15 blanches. Probabilité de tirer une boule verte ?",["1/2","20","1/3","1/20"],"20 boules vertes sur 40 : 20/40 = 1/2.",BV('Amérique du Nord 2025',1)),
+ Q("Une boîte contient 6 beignets à l'abricot, 5 à la pomme et 4 à la framboise. Probabilité de piocher un beignet à la framboise ?",["4/15","4/11","1/3","4/6"],"15 beignets en tout, dont 4 à la framboise : 4/15.",BV('Polynésie 2026',1)),
+ Q("Un code est une lettre A, B ou C suivie d'un chiffre de 0 à 9. Probabilité que le chiffre soit un nombre premier ?",["2/5","1/2","3/10","1/3"],"Chiffres premiers : 2, 3, 5 et 7, soit 4 sur 10 : 4/10 = 2/5.",BV('Centres étrangers 2025',3)),
+ VF("Un code est une lettre (A, B ou C) suivie d'un chiffre (0 à 9). En essayant un code toutes les 5 secondes, on les teste tous en moins de 3 minutes.",true,"3 × 10 = 30 codes possibles. 30 × 5 = 150 s = 2 min 30 s, moins de 3 minutes.",BV('Centres étrangers 2025',3)),
+ Q("50 000 images dont 28 000 « objets du quotidien ». On tire une image au hasard. Probabilité d'obtenir un objet du quotidien ?",["0,56","0,28","28","0,5"],"28 000 ÷ 50 000 = 0,56.",BV('Amérique du Nord 2026',2)),
+]);
+ajoute('puis',[
+ Q("Quelle est la notation scientifique de 0,000457 ?",["4,57 × 10⁻⁴","4,57 × 10⁴","45,7 × 10⁻⁵","4,57 × 10⁻³"],"On décale la virgule de 4 rangs vers la droite pour obtenir 4,57 : 0,000457 = 4,57 × 10⁻⁴.",BV('Polynésie 2026',1)),
+ Q("Calculer B = 0,25 × 10³ × 0,2 × (10³)².",["5 × 10⁷","5 × 10⁸","0,05 × 10⁶","5 × 10⁶"],"0,25 × 0,2 = 0,05 et 10³ × 10⁶ = 10⁹. B = 0,05 × 10⁹ = 5 × 10⁻² × 10⁹ = 5 × 10⁷.",BB(2)),
+ Q("L'IA consomme 82 000 GWh par an, avec 1 GWh = 10⁹ Wh. Cette consommation en Wh, en notation scientifique, vaut…",["8,2 × 10¹³ Wh","8,2 × 10¹² Wh","82 × 10¹² Wh","8,2 × 10⁹ Wh"],"82 000 = 8,2 × 10⁴, donc 82 000 GWh = 8,2 × 10⁴ × 10⁹ = 8,2 × 10¹³ Wh.",BV('Amérique du Nord 2026',2)),
+ Q("L'IA consomme 8,2 × 10¹³ Wh par an et un collège 2 × 10⁸ Wh. Combien de collèges pourrait-on alimenter pendant un an ?",["410 000","4,1 × 10⁵ × 10⁸","41 000","16,4 × 10²¹"],"8,2 × 10¹³ ÷ (2 × 10⁸) = 4,1 × 10⁵ = 410 000 collèges.",BV('Amérique du Nord 2026',3)),
+]);
+ajoute('prop',[
+ Q("Un jus de 160 cL contient du raisin, de la pomme et de la fraise dans le ratio 1 : 2 : 5. Quels volumes ?",["20 cL, 40 cL et 100 cL","1 cL, 2 cL et 5 cL","32 cL, 64 cL et 64 cL","20 cL, 40 cL et 80 cL"],"1 + 2 + 5 = 8 parts, et 160 ÷ 8 = 20 cL par part : 20 cL, 40 cL et 100 cL.",BB(2)),
+ Q("Un article coûte 25 €. Son prix augmente de 14 %. Nouveau prix ?",["28,50 €","39 €","25,14 €","3,50 €"],"25 × 1,14 = 28,50 €.",BV('Amérique du Nord 2025',1)),
+ VF("Un sac contient blé, seigle et pois dans le ratio 16 : 12 : 8. Il respecte la répartition 80 kg de blé, 60 kg de seigle et 50 kg de pois.",false,"16 : 12 : 8 = 4 : 3 : 2, et 80 : 60 : 50 = 8 : 6 : 5. Pour 80 kg de blé, il faudrait 40 kg de pois et non 50 : les ratios sont différents.",BV('Centres étrangers 2025',3)),
+]);
+ajoute('grand',[
+ QS("Une balle parcourt 17 m en 0,68 s. Quelle est sa vitesse moyenne en km/h ?",90,"v = 17 ÷ 0,68 = 25 m/s. 25 m/s = 25 × 3,6 = 90 km/h.",BB(3,{unit:'km/h'})),
+ Q("Les collèges français (7 100) consomment chacun 2 × 10⁸ Wh par an. L'IA consomme 8,2 × 10¹³ Wh par an. Pendant combien d'années environ pourrait-on les alimenter ?",["Environ 58 ans","Environ 410 ans","Environ 5,8 ans","Environ 7 100 ans"],"On pourrait alimenter 410 000 collèges pendant un an. 410 000 ÷ 7 100 ≈ 57,7 : environ 58 ans.",BV('Amérique du Nord 2026',3)),
+ QS("Une médaille d'argent (cylindre de diamètre 8,5 cm et de hauteur 0,92 cm) est en argent de masse volumique 10,5 g/cm³. Quelle est sa masse, arrondie au gramme ?",548,"V = π × 4,25² × 0,92 ≈ 52,2 cm³. Masse : 52,2 × 10,5 ≈ 548 g.",BV('Polynésie 2026',3,{unit:'g'})),
+]);
+/* Figures des extraits de géométrie (3e) */
+const FIG_AN25=GEO(11,7,[{t:'line',a:[1,1],b:[9.02,1]},{t:'line',a:[1,1],b:[6.6,5.2]},{t:'line',a:[5,1],b:[5,4]},{t:'line',a:[6.6,1],b:[6.6,5.2],c:'acc'},{t:'line',a:[6.6,5.2],b:[9.02,1]},
+  {t:'right',v:[5,1],p:[1,1],q:[5,4]},{t:'right',v:[6.6,1],p:[1,1],q:[6.6,5.2]},{t:'arc',v:[9.02,1],p:[6.6,1],q:[6.6,5.2]},
+  ...PN([1,1],'A',-20,20),...PN([5,1],'B',-6,22),...PN([6.6,1],'E',-6,22),...PN([9.02,1],'M',6,22),...PN([5,4],'C',-22,-4),...PN([6.6,5.2],'D',-8,-10),
+  {t:'lbl',p:[8.3,1.3],s:'60°',dx:-34,dy:-4}],'AD = 70 m · AC = 50 m · BC = 30 m','Triangles ABC et AED rectangles en B et E, point M sur la droite (AE)');
+const FIG_CE25=GEO(9,9.6,[{t:'line',a:[1,1],b:[7,1]},{t:'line',a:[7,1],b:[7,9]},{t:'line',a:[1,1],b:[7,9]},{t:'line',a:[4.6,1],b:[4.6,5.8],c:'acc'},
+  {t:'right',v:[7,1],p:[1,1],q:[7,9]},{t:'right',v:[4.6,1],p:[1,1],q:[4.6,5.8]},
+  ...PN([1,1],'C',-20,20),...PN([4.6,1],'D',-6,22),...PN([7,1],'B',4,22),...PN([7,9],'A',8,-4),...PN([4.6,5.8],'E',-24,-8)],'AB = 600 m · BC = 450 m · CD = 270 m','Triangle ABC rectangle en B, D sur [CB], E sur [CA]');
+const FIG_PADEL=GEO(12,8,[{t:'line',a:[1,1],b:[11,1]},{t:'line',a:[1,1],b:[8.5,5]},{t:'line',a:[8.5,1],b:[8.5,5]},{t:'line',a:[6,0.4],b:[6,7.5],c:'acc'},{t:'right',v:[8.5,1],p:[1,1],q:[8.5,5]},{t:'right',v:[6,1],p:[1,1],q:[6,4]},
+  ...PN([1,1],'A',-20,20),...PN([6,1],'M',-6,22),...PN([8.5,1],'K',-6,22),...PN([8.5,5],'L',6,-6),...PN([6,3.67],'Q',-26,-6),{t:'lbl',p:[6,7.3],s:'filet',dx:8,dy:4}],'AB = 20 m (M milieu de [AB]) · AK = 15 m · KL = 8 m','Terrain de padel : trajectoire [AL] coupant le filet en Q');
+ajoute('pyth',[
+ QS("Au padel, le triangle AKL est rectangle en K, avec AK = 15 m et KL = 8 m. Combien mesure AL (en m) ?",17,"Le triangle AKL est rectangle en K, donc d'après le théorème de Pythagore : AL² = AK² + KL². AL² = 15² + 8² = 225 + 64 = 289 donc AL = √289 = 17 m.",BB(2,{unit:'m',fig:FIG_PADEL})),
+ Q("AED a pour côtés AD = 7,3 cm, AE = 5,5 cm et DE = 4,8 cm. Est-il rectangle ?",["Oui, en E","Oui, en A","Oui, en D","Non"],"Le plus grand côté est [AD]. AD² = 7,3² = 53,29 et AE² + DE² = 30,25 + 23,04 = 53,29. AD² = AE² + DE², donc d'après la réciproque du théorème de Pythagore, AED est rectangle en E.",BV('Amérique du Nord 2026',2)),
+ QS("Un champ ABC est rectangle en B, avec AB = 600 m et BC = 450 m. Combien mesure AC (en m) ?",750,"Le triangle ABC est rectangle en B, donc d'après le théorème de Pythagore : AC² = AB² + BC². AC² = 600² + 450² = 562 500 donc AC = √562 500 = 750 m.",BV('Centres étrangers 2025',2,{unit:'m',fig:FIG_CE25})),
+ QS("Le triangle CDE est rectangle en D, avec CD = 21,6 cm et CE = 29,1 cm. Combien mesure DE (en cm) ?",19.5,"Le triangle CDE est rectangle en D, donc d'après le théorème de Pythagore : CE² = CD² + DE². 29,1² = 21,6² + DE² ⟹ DE² = 846,81 − 466,56 = 380,25 donc DE = √380,25 = 19,5 cm.",BV('Asie 2025',2,{unit:'cm'})),
+]);
+ajoute('thales',[
+ QS("Sur la figure, (DE) // (BC). Combien mesure DE (en m) ?",42,"(BC) et (DE) sont perpendiculaires à (AM), donc parallèles. Les points A, B, E d'une part et A, C, D d'autre part sont alignés, et (BC) // (DE), donc d'après le théorème de Thalès : AB/AE = AC/AD = BC/DE soit AB/AE = 50/70 = 30/DE. DE = (30 × 70) ÷ 50 = 42 m.",BV('Amérique du Nord 2025',3,{unit:'m',fig:FIG_AN25})),
+ QS("Sur la figure, combien mesure DE (en m) ?",360,"(DE) et (AB) sont perpendiculaires à (BC), donc parallèles. Les points C, D, B d'une part et C, E, A d'autre part sont alignés, et (DE) // (AB), donc d'après le théorème de Thalès : CD/CB = CE/CA = DE/AB soit 270/450 = CE/CA = DE/600. DE = (270 × 600) ÷ 450 = 360 m.",BV('Centres étrangers 2025',3,{unit:'m',fig:FIG_CE25})),
+ QS("Les points C, F, D et C, G, E sont alignés, (GF) // (DE), CD = 21,6 cm, FC = 17,2 cm et DE = 19,5 cm. GF, arrondi au dixième (en cm) ?",15.5,"Les points C, F, D d'une part et C, G, E d'autre part sont alignés, et (GF) // (DE), donc d'après le théorème de Thalès : CF/CD = CG/CE = GF/DE soit 17,2/21,6 = CG/CE = GF/19,5. GF = (17,2 × 19,5) ÷ 21,6 ≈ 15,5 cm.",BV('Asie 2025',3,{unit:'cm'})),
+ QS("Au padel, le filet [MQ] est parallèle à (KL), M est le milieu de [AB] (AM = 10 m). Combien mesure MQ, arrondi au dixième (en m) ?",5.3,"Les points A, M, K d'une part et A, Q, L d'autre part sont alignés, et (MQ) // (KL), donc d'après le théorème de Thalès : AM/AK = AQ/AL = MQ/KL soit 10/15 = AQ/17 = MQ/8. MQ = (10 × 8) ÷ 15 ≈ 5,3 m.",BB(3,{unit:'m',fig:FIG_PADEL})),
+ Q("Au padel : J sur [AK] avec AJ = 6 m, I sur [AL] avec AI = 6,8 m, AK = 15 m et AL = 17 m. Les droites (JI) et (KL) sont-elles parallèles ?",["Oui, car AJ/AK = AI/AL = 0,4","Non, car AJ ≠ AI","Oui, car JI = KL ÷ 2","Non, car 6/15 ≠ 6,8/17"],"Les points A, J, K d'une part et A, I, L d'autre part sont alignés dans le même ordre. On calcule séparément : AJ/AK = 6/15 = 0,4 et AI/AL = 6,8/17 = 0,4. Les rapports sont égaux, donc d'après la réciproque du théorème de Thalès, (JI) // (KL).",BB(3)),
+]);
+ajoute('thales-pap',[
+ QS("Les points B, A, E et C, A, D sont alignés, (BC) // (ED). AE = 5,5 cm, DE = 4,8 cm et BC = 7,2 cm. Combien mesure AB (en cm) ?",8.25,"Les points B, A, E d'une part et C, A, D d'autre part sont alignés, et (BC) // (ED), donc d'après le théorème de Thalès : AE/AB = AD/AC = ED/BC soit 5,5/AB = AD/AC = 4,8/7,2. AB = (5,5 × 7,2) ÷ 4,8 = 8,25 cm.",BV('Amérique du Nord 2026',3,{unit:'cm'})),
+ Q("(BC) // (ED), les points C, A, D sont alignés et l'angle ACB mesure 49°. Combien mesure l'angle ADE ?",["49°","41°","131°","98°"],"Les angles ACB et ADE sont alternes-internes, formés par les parallèles (BC) et (ED) et la sécante (CD) : ils sont égaux, ADE = 49°.",BV('Amérique du Nord 2026',2)),
+]);
+ajoute('trigo',[
+ Q("ABC est rectangle en A, BC = 5 cm et l'angle ABC mesure 60°. Quelle formule donne la longueur AB ?",["5 × cos(60°)","5 × sin(60°)","5 ÷ sin(60°)","5 ÷ cos(60°)"],"[AB] est le côté adjacent à l'angle B et [BC] l'hypoténuse : cos(60°) = AB ÷ 5, donc AB = 5 × cos(60°).",BV('Amérique du Nord 2026',1)),
+ QS("Sur la figure, DE = 42 m et l'angle DME mesure 60°. Combien mesure EM, arrondi au dixième (en m) ?",24.2,"Dans le triangle DEM rectangle en E, [DE] est le côté opposé à l'angle M et [EM] le côté adjacent : tan(60°) = DE ÷ EM, donc EM = 42 ÷ tan(60°) ≈ 24,2 m.",BV('Amérique du Nord 2025',3,{unit:'m',fig:FIG_AN25})),
+ QS("Au padel, le triangle AKL est rectangle en K, avec AK = 15 m et KL = 8 m. Mesure de l'angle KAL, arrondie au degré ?",28,"[KL] est le côté opposé à l'angle A et [AK] le côté adjacent : tan(KAL) = 8 ÷ 15, donc KAL ≈ 28°.",BB(3,{unit:'°',fig:FIG_PADEL})),
+ Q("Le triangle BGF est rectangle en G, avec BF = 4 cm et BG = 2 cm. Combien mesure l'angle FBG ?",["60°","30°","45°","26,6°"],"[BG] est le côté adjacent à l'angle B et [BF] l'hypoténuse : cos(FBG) = 2 ÷ 4 = 0,5, donc FBG = 60°.",BV('Polynésie 2026',2)),
+]);
+ajoute('semb',[
+ QS("Les triangles ABC et EDC sont semblables. L'aire de ABC est 1/9 de celle de EDC et DE = 19,5 cm. Combien mesure AB, côté homologue de ED (en cm) ?",6.5,"Les aires sont multipliées par k² = 1/9, donc les longueurs par k = 1/3. AB = 19,5 ÷ 3 = 6,5 cm.",BV('Asie 2025',3,{unit:'cm'})),
+]);
+ajoute('espace',[
+ Q("Une médaille est un cylindre de diamètre 8,5 cm et de hauteur 0,92 cm. Son volume, arrondi au dixième, est…",["52,2 cm³","208,8 cm³","24,6 cm³","12,3 cm³"],"Rayon : 4,25 cm. V = π × 4,25² × 0,92 ≈ 52,2 cm³. Avec le diamètre, on trouverait 4 fois trop (208,8).",BV('Polynésie 2026',2)),
+]);
+ajoute('algo',[
+ Q("Le bloc « carré » contient : répéter A fois [avancer de 50 pas ; tourner de B degrés]. Quelles valeurs donner à A et B ?",["A = 4 et B = 90","A = 4 et B = 360","A = 90 et B = 4","A = 3 et B = 90"],"Un carré a 4 côtés et 4 angles droits : on répète 4 fois en tournant de 90°.",BV('Amérique du Nord 2026',2)),
+ Q("Le bloc « triangle équilatéral » contient : répéter C fois [avancer de 50 pas ; tourner de D degrés]. Quelles valeurs donner à C et D ?",["C = 3 et D = 120","C = 3 et D = 60","C = 6 et D = 60","C = 3 et D = 180"],"Le lutin tourne de l'angle extérieur : 180 − 60 = 120°, et 3 × 120 = 360°. Tourner de 60° est l'erreur classique.",BV('Amérique du Nord 2026',3)),
+ Q("Un programme choisit Motif au hasard parmi 1, 2 et 3, puis dit « Voici le dessin ! » si Motif = 3, sinon « Perdu ! ». Probabilité d'obtenir « Voici le dessin ! » ?",["1/3","1/2","2/3","3"],"Trois valeurs équiprobables, une seule favorable : 1/3.",BV('Amérique du Nord 2025',2)),
+ Q("Pour un hexagone régulier de 50 pas de côté : répéter A fois [avancer de 50 pas ; tourner de … degrés]. Que faut-il ?",["répéter 6 fois, tourner de 60°","répéter 6 fois, tourner de 120°","répéter 5 fois, tourner de 60°","répéter 6 fois, tourner de 360°"],"6 côtés ; à chaque sommet, le lutin tourne de 360 ÷ 6 = 60° (angle extérieur, l'angle intérieur valant 120°).",BV('Asie 2025',3)),
+ Q("Avec x = 7, le programme calcule 8 × x − 2 et 6 × x + 9 et dit « égaux » si les résultats sont égaux, « pas égaux » sinon. Que dit-il ?",["Les deux périmètres ne sont pas égaux","Les deux périmètres sont égaux","54","51"],"8 × 7 − 2 = 54 et 6 × 7 + 9 = 51 : 54 ≠ 51, le programme passe dans « sinon ».",BV('Polynésie 2026',2)),
+]);
+
+/* ================= Chapitres « Extraits du brevet » : tous les extraits du niveau, regroupés ================= */
+const brevetCh=(lvl,id,title,sub)=>{const qs=[];CHAPTERS.filter(c=>c.lvl===lvl&&c.id!==id).forEach(c=>c.questions.forEach(q=>{if(q.src&&!qs.some(x=>x.prompt===q.prompt))qs.push(Object.assign({},q))}));
+  return ch(lvl,id,'Brevet',title,sub,60,qs)};
+CHAPTERS.push(brevetCh('3e','brevet','Extraits du brevet','Vraies questions de brevet (2025-2026) : comptes doubles et triples'),
+              brevetCh('4e','n4-brevet','Vers le brevet','Questions de brevet accessibles en 4e : statistiques, Pythagore, vitesses, pourcentages'));
+
 // Type par défaut, identifiant stable
 const qHash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
 CHAPTERS.forEach(ch=>ch.questions.forEach(q=>{q.type=q.type||'qcm';q.time=q.time||ch.time;q.id=ch.id+'-'+qHash(q.prompt+'|'+JSON.stringify(q.opts||q.items||q.ans))}));
@@ -4396,6 +4645,358 @@ gen('auto','lecture','Lecture graphique : image et antécédent',()=>{const m=GR
     im?`On part de ${F(x0)} sur l'axe des abscisses, on rejoint la droite, puis on lit l'ordonnée : f(${F(x0)}) = ${F(y0)}.`:`On part de ${F(y0)} sur l'axe des ordonnées, on rejoint la droite, puis on lit l'abscisse : ${F(x0)}. En effet f(${F(x0)}) = ${F(y0)}.`,
     {time:35,fig:{kind:'graph',x:[-4,4],y:[-4,6],line:{m,p},alt:'Droite représentant une fonction affine'}})});
 
+/* ================= Ajouts de décembre 2026 : nouveaux modèles de questions générées =================
+   w:2 = question délicate (compte double quand l'option est cochée). */
+const W2={w:2};
+const BAN5=[30,34,35,38,40,41,48,49,50,55,56,64,68,77,78,80,85,95,100,102,124,125]; // angles déjà pris par les évaluations 5e : jamais tirés
+const okA=(...a)=>a.every(x=>!BAN5.includes(x));
+const PART=(N,k,max=99)=>{const e=Array(k).fill(1);for(let r=N-k;r>0;){const i=GR.i(0,k-1);if(e[i]<max){e[i]++;r--}}return e};  // k effectifs non nuls de somme N
+const MX=(k,v)=>k===1?v:k===-1?'−'+v:F(k)+v;          // coefficient devant une lettre : x, −x, 3x
+const TRI5=[['E','F','G'],['I','J','N'],['X','Y','Z'],['R','S','V'],['L','M','O'],['B','C','E']];
+
+/* ---------- 5e : médiatrice et cercle circonscrit ---------- */
+const SEGS=[['A','B'],['E','F'],['R','S'],['C','D'],['I','J']],PTM=['M','N','K','T','P'];
+gen('n5-med','dist','Longueur égale grâce à la médiatrice',()=>{
+  const d=GR.i(21,89)/10,[P,R]=GR.p(SEGS),M=GR.p(PTM);
+  return GR.coin()
+    ?QS(`${M} est sur la médiatrice de [${P}${R}] et ${M}${P} = ${F(d)} cm. Combien mesure ${M}${R} (en cm) ?`,d,`Tout point de la médiatrice de [${P}${R}] est à égale distance de ${P} et de ${R} : ${M}${R} = ${M}${P} = ${F(d)} cm.`,{unit:'cm'})
+    :Q(`${M}${P} = ${F(d)} cm et ${M}${R} = ${F(d)} cm. Que peut-on dire du point ${M} ?`,[`Il est sur la médiatrice de [${P}${R}]`,`C'est forcément le milieu de [${P}${R}]`,`Il est sur le segment [${P}${R}]`,`Il est sur la droite (${P}${R})`],`${M} est équidistant de ${P} et de ${R}, donc il est sur la médiatrice de [${P}${R}]. Ce n'est le milieu que s'il est aussi sur [${P}${R}].`)});
+gen('n5-med','vf','Équidistance : vrai ou faux',()=>{
+  const a=GR.i(25,95)/10,ok=GR.coin(),b=ok?a:RN(a+GR.p([-3,-2,-1,1,2,3])/10),[P,R]=GR.p(SEGS),M=GR.p(PTM);
+  return VF(`${M}${P} = ${F(a)} cm et ${M}${R} = ${F(b)} cm. Le point ${M} est sur la médiatrice de [${P}${R}].`,ok,
+    ok?`${M}${P} = ${M}${R} : ${M} est équidistant de ${P} et de ${R}, donc il est sur la médiatrice de [${P}${R}].`:`${F(a)} ≠ ${F(b)} : ${M} n'est pas à égale distance de ${P} et de ${R}, il n'est pas sur la médiatrice.`)});
+gen('n5-med','perim','Périmètre avec un point de la médiatrice',()=>{
+  const a=GR.i(3,12),b=GR.i(2,2*a-1),[P,R]=GR.p(SEGS),M=GR.p(PTM);
+  return QS(`${M} est sur la médiatrice de [${P}${R}], avec ${M}${P} = ${a} cm et ${P}${R} = ${b} cm. Quel est le périmètre du triangle ${M}${P}${R} (en cm) ?`,2*a+b,
+    `${M} est sur la médiatrice, donc ${M}${R} = ${M}${P} = ${a} cm. Périmètre : ${a} + ${a} + ${b} = ${2*a+b} cm.`,{unit:'cm'})});
+gen('n5-med','cercle','Rayon et diamètre du cercle circonscrit',()=>{
+  const r=GR.i(15,95)/10,[A,B,C]=GR.p(TRI5),k=GR.i(0,2);
+  if(k===0)return QS(`O est le centre du cercle circonscrit au triangle ${A}${B}${C} et O${A} = ${F(r)} cm. Combien mesure O${C} (en cm) ?`,r,`O est à égale distance des trois sommets : O${C} = O${A} = ${F(r)} cm (c'est le rayon).`,{unit:'cm'});
+  if(k===1)return QS(`O est le centre du cercle circonscrit au triangle ${A}${B}${C} et O${B} = ${F(r)} cm. Quel est le diamètre de ce cercle (en cm) ?`,RN(2*r),`Le rayon est O${B} = ${F(r)} cm, donc le diamètre vaut 2 × ${F(r)} = ${F(2*r)} cm.`,{unit:'cm'});
+  return QS(`Le cercle circonscrit au triangle ${A}${B}${C} a un diamètre de ${F(2*r)} cm et pour centre O. Combien mesure O${A} (en cm) ?`,r,`O${A} est un rayon : ${F(2*r)} ÷ 2 = ${F(r)} cm.`,{unit:'cm'})});
+gen('n5-med','angle','Angle au sommet avec un point de la médiatrice',()=>{
+  const b=GR.i(20,82),s=180-2*b;if(!okA(b,s))throw 0;const [P,R]=GR.p(SEGS),M=GR.p(PTM);
+  return QS(`${M} est sur la médiatrice de [${P}${R}] et l'angle ${M}${P}${R} mesure ${b}°. Combien mesure l'angle ${P}${M}${R} (en degrés) ?`,s,
+    `${M}${P} = ${M}${R} : le triangle ${M}${P}${R} est isocèle en ${M}, ses angles à la base sont égaux (${b}° chacun). ${P}${M}${R} = 180 − ${b} − ${b} = ${s}°.`,Object.assign({unit:'°'},W2))});
+gen('n5-med','fig','Figure : point sur la médiatrice',()=>{
+  const d=GR.i(31,79)/10,h=GR.i(25,48)/10,[P,R]=GR.p(SEGS),M=GR.p(PTM),left=GR.coin();
+  const A=[2,1.6],B=[10,1.6],T=[6,1.6+h];
+  return QS(`(d) est la médiatrice de [${P}${R}]. D'après la figure, combien mesure ${M}${left?R:P} (en cm) ?`,d,`${M} est sur la médiatrice de [${P}${R}], donc ${M}${P} = ${M}${R} = ${F(d)} cm.`,
+    {unit:'cm',fig:GEO(12,8,[{t:'line',a:A,b:B},{t:'medl',a:[6,0.3],b:[6,7.7]},{t:'right',v:[6,1.6],p:B,q:[6,7]},{t:'code',a:A,b:[6,1.6],n:2},{t:'code',a:[6,1.6],b:B,n:2},
+      {t:'line',a:A,b:T,c:left?'acc':''},{t:'line',a:B,b:T,c:left?'':'acc'},...PN(A,P,-20,18),...PN(B,R,8,18),...PN(T,M,10,-6),{t:'lbl',p:[6,0.4],s:'(d)',dx:8,dy:0},
+      {t:'lbl',p:left?[4,1.6+h/2]:[8,1.6+h/2],s:F(d)+' cm',dx:left?-70:12,dy:0}],null,'Médiatrice (d) de ['+P+R+'] et point '+M+' sur (d)')})});
+
+/* ---------- 5e : triangles ---------- */
+gen('n5-tri','somme','Troisième angle d’un triangle',()=>{
+  const a=GR.i(15,115),b=GR.i(15,150-a),c=180-a-b;if(c<15||!okA(a,b,c))throw 0;const [A,B,C]=GR.p(TRI5);
+  return QS(`Dans le triangle ${A}${B}${C}, l'angle en ${A} mesure ${a}° et l'angle en ${B} mesure ${b}°. Combien mesure l'angle en ${C} (en degrés) ?`,c,`La somme des angles d'un triangle vaut 180° : ${a} + ${b} = ${a+b}, puis 180 − ${a+b} = ${c}°.`,{unit:'°'})});
+gen('n5-tri','nature','Nature d’un triangle d’après ses angles',()=>{
+  const k=GR.i(0,3);let a,b,ans,ds,why;
+  if(k===0){a=60;b=60;ans='équilatéral';ds=['rectangle','quelconque','rectangle et isocèle'];why='Le troisième angle vaut 180 − 60 − 60 = 60° : trois angles égaux, le triangle est équilatéral.'}
+  else if(k===1){a=90;b=GR.i(20,70);if(b===45||!okA(b,90-b))throw 0;ans='rectangle';ds=['isocèle','équilatéral','quelconque'];why=`Il a un angle droit. Le troisième angle vaut ${90-b}°, différent de ${b}° : il est rectangle, pas isocèle.`}
+  else if(k===2){a=GR.i(20,85);if(a===45||a===60||!okA(a,180-2*a))throw 0;b=180-2*a;ans='isocèle';ds=['rectangle','équilatéral','quelconque'];why=`Le troisième angle vaut 180 − ${a} − ${b} = ${a}° : deux angles égaux, le triangle est isocèle.`}
+  else{a=GR.i(25,80);b=GR.i(25,100);const c=180-a-b;if(c<15||new Set([a,b,c]).size<3||[a,b,c].includes(90)||[a,b,c].includes(60)||!okA(a,b,c))throw 0;ans='quelconque';ds=['rectangle','isocèle','équilatéral'];why=`Le troisième angle vaut ${c}° : trois angles différents, aucun droit. Le triangle est quelconque.`}
+  return Q(`Un triangle a deux angles de ${a}° et ${b}°. Quelle est sa nature ?`,[ans,...ds],why)});
+gen('n5-tri','inegmax','Inégalité triangulaire : longueurs possibles',()=>{
+  const a=GR.i(3,15),b=GR.i(3,15);if(a===b)throw 0;const mx=GR.coin();
+  return QS(mx?`Un triangle a deux côtés de ${a} cm et ${b} cm. Quelle est la plus grande longueur entière possible du troisième côté (triangle non aplati), en cm ?`
+             :`Un triangle a deux côtés de ${a} cm et ${b} cm. Quelle est la plus petite longueur entière possible du troisième côté (triangle non aplati), en cm ?`,
+    mx?a+b-1:Math.abs(a-b)+1,
+    mx?`Le troisième côté doit être strictement inférieur à ${a} + ${b} = ${a+b} cm : au plus ${a+b-1} cm. Avec ${a+b} cm, le triangle serait aplati.`
+      :`Le plus grand côté doit rester inférieur à la somme des deux autres : le troisième côté doit dépasser ${Math.max(a,b)} − ${Math.min(a,b)} = ${Math.abs(a-b)} cm, donc au moins ${Math.abs(a-b)+1} cm.`,Object.assign({unit:'cm'},W2))});
+gen('n5-tri','aplati','Triangle, triangle aplati ou impossible',()=>{
+  const k=GR.i(0,2),a=GR.i(20,70)/10,b=GR.i(20,70)/10,c=k===0?RN(Math.max(a,b)+GR.i(1,Math.round(Math.min(a,b)*10)-1)/10):RN(a+b+(k===1?0:GR.i(3,20)/10));
+  const L=GR.s([a,b,c]),opts=['On peut construire un triangle','On obtient un triangle aplati (points alignés)','On ne peut pas construire de triangle','On peut construire deux triangles différents'];
+  return Q(`Avec trois segments de ${F(L[0])} cm, ${F(L[1])} cm et ${F(L[2])} cm, que se passe-t-il ?`,[opts[k],...opts.filter((_,i)=>i!==k)],
+    `On compare le plus grand côté (${F(c)} cm) à la somme des deux autres : ${F(a)} + ${F(b)} = ${F(a+b)} cm. `+(k===0?`${F(c)} < ${F(a+b)} : le triangle existe.`:k===1?`Égalité : les trois points sont alignés, le triangle est aplati.`:`${F(c)} > ${F(a+b)} : les deux petits côtés sont trop courts, pas de triangle.`))});
+gen('n5-tri','vocab','Vocabulaire du triangle isocèle',()=>{
+  const [A,B,C]=GR.p(TRI5),k=GR.i(0,2);
+  if(k===0)return Q(`Le triangle ${A}${B}${C} est isocèle en ${A}. Quelle est sa base ?`,[`[${B}${C}]`,`[${A}${B}]`,`[${A}${C}]`,`le point ${A}`],`Isocèle en ${A} : ${A} est le sommet principal, la base est le côté opposé, [${B}${C}].`);
+  if(k===1)return Q(`Le triangle ${A}${B}${C} est isocèle en ${A}. Quels côtés ont la même longueur ?`,[`${A}${B} et ${A}${C}`,`${A}${B} et ${B}${C}`,`${A}${C} et ${B}${C}`,`les trois côtés`],`Les deux côtés égaux partent du sommet principal ${A} : ${A}${B} = ${A}${C}.`);
+  return Q(`Le triangle ${A}${B}${C} est isocèle en ${A}. Quels angles sont égaux ?`,[`les angles ${A}${B}${C} et ${A}${C}${B}`,`les angles ${B}${A}${C} et ${A}${B}${C}`,`les angles ${B}${A}${C} et ${A}${C}${B}`,`aucun`],`Les angles égaux sont les angles à la base [${B}${C}] : en ${B} et en ${C}.`)});
+gen('n5-tri','exter','Angle supplémentaire puis somme des angles',()=>{
+  const x=GR.i(100,160),y=GR.i(20,x-20),z=x-y,ab=180-x;if(!okA(x,y,z,ab))throw 0;const [P,Q2,R,S]=GR.p([['R','S','T','V'],['E','F','G','H'],['X','Y','Z','W'],['I','J','N','O']]);
+  return QS(`Les points ${P}, ${Q2}, ${S} sont alignés dans cet ordre. L'angle ${R}${Q2}${S} mesure ${x}° et l'angle ${Q2}${P}${R} mesure ${y}°. Combien mesure l'angle ${P}${R}${Q2} (en degrés) ?`,z,
+    `${P}, ${Q2}, ${S} alignés : les angles ${P}${Q2}${R} et ${R}${Q2}${S} sont supplémentaires, donc ${P}${Q2}${R} = 180 − ${x} = ${ab}°. Dans le triangle ${P}${Q2}${R} : 180 − ${y} − ${ab} = ${z}°.`,Object.assign({unit:'°'},W2))});
+gen('n5-tri','isosommet','Angle au sommet d’un triangle isocèle',()=>{
+  const b=GR.i(20,85),s=180-2*b;if(!okA(b,s))throw 0;const [A,B,C]=GR.p(TRI5);
+  return QS(`${A}${B}${C} est isocèle en ${A} et l'angle ${A}${B}${C} mesure ${b}°. Combien mesure l'angle ${B}${A}${C} (en degrés) ?`,s,`Les angles à la base sont égaux : ${A}${C}${B} = ${b}° aussi. ${B}${A}${C} = 180 − ${b} − ${b} = ${s}°.`,{unit:'°'})});
+
+/* ---------- 5e : calcul littéral ---------- */
+gen('n5-litt','red2','Réduire une expression avec x et x²',()=>{
+  const a=GR.i(1,9),b=GR.i(1,9),c=GR.i(1,9),d=GR.i(1,9);
+  return Q(`Réduire ${MX(a,'x²')} + ${MX(b,'x')} + ${MX(c,'x²')} + ${MX(d,'x')}`,O4(`${MX(a+c,'x²')} + ${MX(b+d,'x')}`,[MX(a+b+c+d,'x²'),`${MX(a+c,'x⁴')} + ${MX(b+d,'x²')}`,MX(a+b+c+d,'x³')]),
+    `On regroupe les termes de même nature : ${a} + ${c} = ${a+c} pour les x² et ${b} + ${d} = ${b+d} pour les x. On n'additionne pas des x² et des x.`)});
+gen('n5-litt','redmoins','Réduire avec des soustractions',()=>{
+  const c=GR.i(1,7),a=c+GR.i(2,8),b=GR.i(1,12),d=GR.i(1,12);
+  return Q(`Réduire ${MX(a,'x')} + ${b} − ${MX(c,'x')} + ${d}`,O4(`${MX(a-c,'x')} + ${b+d}`,[`${MX(a+c,'x')} + ${b+d}`,MX(a-c+b+d,'x'),`${MX(a-c,'x')} + ${b}`]),
+    `Les x : ${a} − ${c} = ${a-c}. Les nombres : ${b} + ${d} = ${b+d}. Résultat : ${MX(a-c,'x')} + ${b+d}.`)});
+gen('n5-litt','sansfois','Écrire sans le signe ×',()=>{
+  const k=GR.i(2,9),t=GR.i(0,3),L=GR.p(['x','a','y']);
+  if(t===0)return Q(`Écrire plus simplement : ${k} × ${L} × ${L}`,O4(`${k}${L}²`,[`${2*k}${L}`,`${k+2}${L}`,`${k}${L} + ${L}`]),`${L} × ${L} = ${L}², donc ${k} × ${L} × ${L} = ${k}${L}².`);
+  if(t===1)return Q(`Écrire plus simplement : ${L} × ${k} × b`,O4(`${k}${L}b`,[`${k}${L} + b`,`${k+1}${L}b`,`${L}${k}b`]),`On écrit le nombre devant les lettres et on supprime les signes × : ${k}${L}b.`);
+  if(t===2)return Q(`Écrire plus simplement : ${L} × ${L} × ${L}`,O4(`${L}³`,[`3${L}`,`${L}²`,`3${L}³`]),`${L} × ${L} × ${L} = ${L}³ (« ${L} au cube »). 3${L} serait ${L} + ${L} + ${L}.`);
+  return Q(`Écrire plus simplement : ${k} × ${L} + ${L} × ${L}`,O4(`${k}${L} + ${L}²`,[`${k+1}${L}²`,`${k}${L} + 2${L}`,`${k}${L}³`]),`${k} × ${L} = ${k}${L} et ${L} × ${L} = ${L}². On ne peut pas réduire ${k}${L} + ${L}² : ce ne sont pas des termes de même nature.`)});
+gen('n5-litt','tester','Tester une égalité pour une valeur',()=>{
+  const x=GR.i(2,9),a=GR.i(2,7),b=GR.i(1,15);let c=GR.i(1,6);if(c===a)c++;const ok=GR.coin(),L=a*x+b;let d=ok?L-c*x:L-c*x+GR.nz(-3,3);if(d<1)throw 0;const R=c*x+d;
+  return VF(`L'égalité ${MX(a,'x')} + ${b} = ${MX(c,'x')} + ${d} est vraie pour x = ${x}.`,L===R,
+    `Pour x = ${x} : ${a} × ${x} + ${b} = ${L} et ${c} × ${x} + ${d} = ${R}. `+(L===R?'Les deux membres sont égaux : l\'égalité est vraie.':`${L} ≠ ${R} : l'égalité est fausse pour x = ${x}.`))});
+gen('n5-litt','sol','Trouver la solution parmi des nombres',()=>{
+  const x=GR.i(2,9),a=GR.i(2,6),b=GR.i(1,15),c=a*x+b;
+  return Q(`Lequel de ces nombres est solution de l'équation ${MX(a,'x')} + ${b} = ${c} ?`,O4(x,[x+1,c-b,x-1>0?x-1:x+2]),`On teste : ${a} × ${x} + ${b} = ${a*x} + ${b} = ${c}. C'est bien ${c} : ${x} est solution.`)});
+gen('n5-litt','eq2','Résoudre ax + b = c',()=>{
+  const a=GR.i(2,9),x=GR.i(2,12),b=GR.i(1,20),c=a*x+b;
+  return QS(`Résoudre ${MX(a,'x')} + ${b} = ${c}. Combien vaut x ?`,x,`On enlève ${b} des deux côtés : ${a}x = ${c-b}. Puis on divise par ${a} : x = ${c-b} ÷ ${a} = ${x}.`)});
+gen('n5-litt','fact','Factoriser une somme',()=>{
+  const k=GR.i(2,9),a=GR.i(2,9),L=GR.p(['x','y','a']);
+  return Q(`Factoriser ${k}${L} + ${k*a}`,O4(`${k}(${L} + ${a})`,[`${k}(${L} + ${k*a})`,`${k}${L}(1 + ${a})`,`${a}(${L} + ${k})`]),`${k*a} = ${k} × ${a} : le facteur commun est ${k}. ${k}${L} + ${k*a} = ${k} × ${L} + ${k} × ${a} = ${k}(${L} + ${a}).`)});
+gen('n5-litt','trad','Traduire une phrase en expression',()=>{
+  const m=GR.p([[2,'double'],[3,'triple'],[4,'quadruple']]),n=GR.i(2,9),t=GR.i(0,2);
+  if(t===0)return Q(`Le ${m[1]} d'un nombre x, augmenté de ${n}, s'écrit…`,O4(`${m[0]}x + ${n}`,[`${m[0]}(x + ${n})`,`x${SUP(m[0])} + ${n}`,`${m[0]} + ${n}x`]),`On prend le ${m[1]} de x (${m[0]}x), puis on ajoute ${n} : ${m[0]}x + ${n}.`);
+  if(t===1)return Q(`Le ${m[1]} de la somme de x et de ${n} s'écrit…`,O4(`${m[0]}(x + ${n})`,[`${m[0]}x + ${n}`,`x + ${m[0]*n}`,`${m[0]} + x + ${n}`]),`La somme de x et de ${n} est x + ${n} ; son ${m[1]} est ${m[0]}(x + ${n}). Les parenthèses sont indispensables.`);
+  return Q(`Le carré d'un nombre x, diminué de ${n}, s'écrit…`,O4(`x² − ${n}`,[`2x − ${n}`,`(x − ${n})²`,`${n} − x²`]),`Le carré de x est x² ; on lui retire ${n} : x² − ${n}.`)});
+gen('n5-litt','devred','Développer puis réduire',()=>{
+  const k=GR.i(2,7),a=GR.i(1,6),b=GR.i(1,9),c=GR.i(1,9);
+  return Q(`Développer puis réduire ${k}(${MX(a,'x')} + ${b}) + ${MX(c,'x')}`,O4(`${MX(k*a+c,'x')} + ${k*b}`,[`${MX(k*a+c,'x')} + ${b}`,`${MX(a+c,'x')} + ${k*b}`,MX(k*a+c+k*b,'x')]),
+    `${k} × ${MX(a,'x')} = ${MX(k*a,'x')} et ${k} × ${b} = ${k*b}. Puis ${MX(k*a,'x')} + ${MX(c,'x')} = ${MX(k*a+c,'x')}. Résultat : ${MX(k*a+c,'x')} + ${k*b}.`,W2)});
+gen('n5-litt','perim','Périmètre d’un rectangle en fonction de x',()=>{
+  const p=GR.i(1,5),q=GR.i(1,4),a=GR.i(1,9);
+  return Q(`Un rectangle a pour longueur ${MX(p,'x')} + ${a} et pour largeur ${MX(q,'x')}. Son périmètre s'écrit…`,O4(`${MX(2*(p+q),'x')} + ${2*a}`,[`${MX(p+q,'x')} + ${a}`,`${MX(2*(p+q),'x')} + ${a}`,MX(2*(p+q)+2*a,'x')]),
+    `P = 2 × (longueur + largeur) = 2 × (${MX(p+q,'x')} + ${a}) = ${MX(2*(p+q),'x')} + ${2*a}. Il faut doubler aussi le ${a}.`,W2)});
+gen('n5-litt','prog','Programme de calcul : expression développée',()=>{
+  const a=GR.i(2,6),b=GR.i(1,9),c=GR.i(2,5);
+  return Q(`Programme : choisir un nombre x, le multiplier par ${a}, ajouter ${b}, puis multiplier le résultat par ${c}. On obtient…`,O4(`${c*a}x + ${c*b}`,[`${c*a}x + ${b}`,`${a}x + ${b*c}`,`${MX(a*c+b*c,'x')}`]),
+    `On obtient ${c}(${a}x + ${b}) = ${c} × ${a}x + ${c} × ${b} = ${c*a}x + ${c*b}.`,W2)});
+
+/* ---------- 5e : relatifs (sur la droite graduée) ---------- */
+gen('n5-rel','dist0','Distance à zéro',()=>{
+  const v=(GR.coin()?-1:1)*(GR.coin()?GR.i(2,40):GR.i(11,99)/10);if(Math.abs(v)===15)throw 0;
+  return QS(`Quelle est la distance à zéro de ${F(v)} ?`,Math.abs(v),`La distance à zéro est la distance entre le point d'abscisse ${F(v)} et l'origine : c'est le nombre sans son signe, ${F(Math.abs(v))}. Elle n'est jamais négative.`)});
+gen('n5-rel','opp','Opposé d’un nombre',()=>{
+  const v=(GR.coin()?-1:1)*(GR.coin()?GR.i(2,40):GR.i(11,99)/10);
+  return QS(`Quel est l'opposé de ${F(v)} ?`,-v,`Deux nombres opposés ont la même distance à zéro et des signes contraires : l'opposé de ${F(v)} est ${F(-v)}.`)});
+gen('n5-rel','lire','Lire une abscisse sur une droite graduée',()=>{
+  const s=GR.p([1,1,0.5,2]),lo=-5*s*GR.i(1,2),k=GR.p([1,2,3,4,6,7,8,9]),v=RN(lo+k*s),X=i=>1+i;
+  const items=[{t:'line',a:[0.4,1.4],b:[11.6,1.4]}];
+  for(let i=0;i<=10;i++){items.push({t:'line',a:[X(i),1.15],b:[X(i),1.65]});if(i%5===0)items.push({t:'lblc',p:[X(i),0.55],s:F(RN(lo+i*s))})}
+  items.push({t:'dot',p:[X(k),1.4]},{t:'lblc',p:[X(k),2.25],s:'A',big:1});
+  return QS(`Quelle est l'abscisse du point A ?`,v,`Entre ${F(lo)} et ${F(RN(lo+5*s))}, il y a 5 graduations : chacune vaut ${F(s)}. A est à ${k} graduations de ${F(lo)} : ${F(lo)} + ${k} × ${F(s)} = ${F(v)}.`,
+    {fig:{w:12,h:3,grid:false,alt:'Droite graduée avec un point A',items}})});
+gen('n5-rel','cmpdec','Comparer deux négatifs (piège des décimales)',()=>{
+  const a=GR.i(1,9),d1=GR.i(1,9),d2=GR.i(1,9),x=-(a+d1/10),y=-(a+d2/100);if(x===y)throw 0;const sw=GR.coin(),p=sw?y:x,q=sw?x:y;
+  return VF(`${F(p)} < ${F(q)}`,p<q,`Pour deux négatifs, le plus petit est celui qui a la plus grande distance à zéro. ${F(Math.max(-x,-y))} > ${F(Math.min(-x,-y))}, donc ${F(Math.min(x,y))} < ${F(Math.max(x,y))}.`)});
+gen('n5-rel','ranger','Ranger des relatifs avec des décimaux',()=>{
+  const a=GR.i(1,6),vals=GR.s([-(a+0.5),-(a+0.05),-a,-(a-0.5),GR.i(1,9)/10]).map(RN);if(new Set(vals).size<5)throw 0;const s=vals.slice().sort((x,y)=>x-y);
+  return O("Range du plus petit au plus grand",s.map(F),`Plus un nombre négatif est loin de zéro, plus il est petit : ${s.map(F).join(' < ')}.`,W2)});
+gen('n5-rel','entre','Nombre compris entre deux relatifs',()=>{
+  const a=GR.i(1,8);
+  return Q(`Quel nombre est compris entre −${a+1} et −${a} ?`,O4(`−${F(a+0.5)}`,[`−${F(a+1.5)}`,`${F(a+0.5)}`,`−${F(a-0.5)}`]),`Sur la droite graduée, −${a+1} est à gauche de −${a}. −${F(a+0.5)} est entre les deux : −${a+1} < −${F(a+0.5)} < −${a}.`)});
+
+/* ---------- 5e : priorités et carrés ---------- */
+gen('n5-ops','carres','Carré et priorités',()=>{
+  const a=GR.i(1,9),b=GR.i(2,5),c=GR.i(2,5);
+  return Q(`${a} + ${b} × ${c}² = ?`,O4(a+b*c*c,[(a+b*c)**2,a+(b*c)**2,(a+b)*c*c]),`Le carré d'abord : ${c}² = ${c*c}. Puis la multiplication : ${b} × ${c*c} = ${b*c*c}. Enfin ${a} + ${b*c*c} = ${a+b*c*c}.`)});
+gen('n5-ops','imbr','Parenthèses imbriquées',()=>{
+  const a=GR.i(2,5),b=GR.i(1,9),c=GR.i(2,4),e=GR.i(1,6),d=e+GR.i(1,5),r=a*(b+c*(d-e));
+  return Q(`${a} × (${b} + ${c} × (${d} − ${e})) = ?`,O4(r,[a*(b+c)*(d-e),a*b+c*(d-e),(a*b+c)*(d-e)]),`On commence par la parenthèse intérieure : ${d} − ${e} = ${d-e}. Puis ${c} × ${d-e} = ${c*(d-e)}, ${b} + ${c*(d-e)} = ${b+c*(d-e)}, et enfin ${a} × ${b+c*(d-e)} = ${r}.`,W2)});
+gen('n5-ops','quot','Quotient de deux parenthèses',()=>{
+  const q=GR.i(2,9),den=GR.i(2,6),d=GR.i(1,8),c=d+den,num=q*den,a=GR.i(1,num-1),b=num-a;
+  return QS(`Calcule (${a} + ${b}) ÷ (${c} − ${d})`,q,`Les parenthèses d'abord : ${a} + ${b} = ${num} et ${c} − ${d} = ${den}. Puis ${num} ÷ ${den} = ${q}.`)});
+
+/* ---------- 5e : symétries axiale et centrale ---------- */
+const FIGSYM=[['un carré',4,true],['un rectangle (non carré)',2,true],['un losange (non carré)',2,true],['un triangle équilatéral',3,false],['un triangle isocèle (non équilatéral)',1,false],['un parallélogramme quelconque',0,true],['un cerf-volant',1,false],['un trapèze isocèle',1,false],['un cercle','une infinité',true]];
+gen('n5-sym','axes','Nombre d’axes de symétrie',()=>{
+  const [n,k]=GR.p(FIGSYM);
+  return Q(`Combien d'axes de symétrie a ${n} ?`,O4(String(k),['0','1','2','3','4','une infinité'].filter(x=>x!==String(k)).sort(()=>Math.random()-.5).slice(0,3)),
+    {4:'Le carré a 4 axes : ses 2 diagonales et les 2 médiatrices de ses côtés.',2:'Deux axes de symétrie : pour le rectangle, les médiatrices des côtés ; pour le losange, les diagonales.',3:'Le triangle équilatéral a 3 axes : les médiatrices de ses côtés.',1:'Un seul axe de symétrie.',0:'Un parallélogramme quelconque n\'a aucun axe de symétrie (il a seulement un centre de symétrie).','une infinité':'Toute droite passant par le centre du cercle est un axe de symétrie.'}[k])});
+gen('n5-sym','centre','Centre de symétrie : vrai ou faux',()=>{
+  const [n,,c]=GR.p(FIGSYM);
+  return VF(`${n[0].toUpperCase()+n.slice(1)} a un centre de symétrie.`,c,c?'Oui : le point d\'intersection des diagonales (ou le centre du cercle) est centre de symétrie.':'Non : en faisant un demi-tour autour d\'un point, on n\'obtient jamais la même figure.')});
+gen('n5-sym','lettres','Lettres : axe ou centre de symétrie',()=>{
+  return GR.coin()
+    ?Q('Quelle lettre a un centre de symétrie mais aucun axe de symétrie ?',[GR.p(['N','S','Z']),GR.p(['A','M','T']),GR.p(['H','X','O']),GR.p(['F','R','L'])],'N, S et Z se superposent à elles-mêmes après un demi-tour, mais aucun pliage ne les fait coïncider. H, X et O ont à la fois un centre et des axes.')
+    :Q('Quelle lettre a un axe de symétrie mais aucun centre de symétrie ?',[GR.p(['A','M','T','E']),GR.p(['N','S','Z']),GR.p(['H','X','O']),GR.p(['F','R','L'])],'A, M, T, E ont un axe (vertical ou horizontal) mais ne sont pas inchangées par un demi-tour.')});
+gen('n5-sym','propr','Propriétés des symétries',()=>{
+  const L=[['La symétrie axiale conserve les longueurs.',true,'Une symétrie (axiale ou centrale) conserve les longueurs, les angles, les aires et l\'alignement.'],
+    ['Par une symétrie centrale, une droite a pour image une droite parallèle.',true,'C\'est une propriété de la symétrie centrale : l\'image d\'une droite lui est parallèle.'],
+    ['Par une symétrie axiale, une droite a toujours pour image une droite parallèle.',false,'Pas toujours : une droite qui coupe l\'axe a pour image une droite qui coupe l\'axe au même point.'],
+    ['Par une symétrie, un segment de 5 cm a pour image un segment de 10 cm.',false,'Les symétries conservent les longueurs : l\'image mesure aussi 5 cm.'],
+    ['Le symétrique d\'un point situé sur l\'axe de symétrie est le point lui-même.',true,'Un point de l\'axe est sa propre image.'],
+    ['Par une symétrie centrale, une figure est retournée comme dans un miroir.',false,'La symétrie centrale est un demi-tour : la figure tourne, elle n\'est pas retournée. C\'est la symétrie axiale qui retourne.'],
+    ['Le centre O est le milieu du segment [MM′] quand M′ est le symétrique de M par rapport à O.',true,'C\'est la définition de la symétrie centrale.'],
+    ['Par une symétrie axiale, l\'image d\'un angle de 70° est un angle de 140°.',false,'Les angles sont conservés : l\'image mesure 70°.']];
+  const [p,ok,e]=GR.p(L);return VF(p,ok,e)});
+
+/* ---------- 4e : statistiques ---------- */
+gen('n4-stat','medpaire','Médiane d’une série de 6 valeurs',()=>{
+  const v=Array.from({length:6},()=>GR.i(2,20)),s=v.slice().sort((a,b)=>a-b),m=(s[2]+s[3])/2;
+  return QS(`Quelle est la médiane de la série ${v.join(' ; ')} ?`,m,`On range : ${s.join(' ; ')}. Six valeurs : la médiane est entre la 3e et la 4e, (${s[2]} + ${s[3]}) ÷ 2 = ${F(m)}.`)});
+gen('n4-stat','freq','Fréquence sous trois formes',()=>{
+  const N=GR.p([20,25,40,50]),n=GR.i(2,N-2),f=n/N,t=GR.i(0,2),ctx=GR.p(['élèves viennent à vélo','élèves ont un chien','élèves font du sport en club','élèves prennent le car']);
+  if(t===0)return QS(`Sur ${N} élèves, ${n} ${ctx}. Quelle est la fréquence en pourcentage ?`,RN(f*100),`${n} ÷ ${N} = ${F(f)}, soit ${F(f*100)} %.`,{unit:'%'});
+  if(t===1)return QS(`Sur ${N} élèves, ${n} ${ctx}. Quelle est la fréquence en écriture décimale ?`,RN(f),`Fréquence = effectif ÷ effectif total = ${n} ÷ ${N} = ${F(f)}.`);
+  return Q(`Sur ${N} élèves, ${n} ${ctx}. Quelle est la fréquence sous forme de fraction irréductible ?`,O4(FQ(n,N),[FQ(N,n),FQ(n,N-n),FR(n,100)],null,true),`${n}/${N} se simplifie par ${gcd(n,N)} : ${FQ(n,N)}.`)});
+gen('n4-stat','circ','Angle dans un diagramme circulaire',()=>{
+  const N=GR.p([20,24,30,36,40,60,72,90,120,180]),n=GR.i(1,N-1),a=n*360/N;if(a!==Math.round(a))throw 0;
+  return QS(`Dans un diagramme circulaire, une catégorie a un effectif de ${n} sur un total de ${N}. Quel angle (en degrés) lui correspond ?`,a,`L'angle est proportionnel à l'effectif : ${n} ÷ ${N} × 360 = ${a}°.`,{unit:'°'})});
+gen('n4-stat','manque','Note à obtenir pour une moyenne visée',()=>{
+  const k=GR.i(3,5),m=GR.i(8,14),t=m+GR.i(1,2),x=(k+1)*t-k*m;if(x>20||x<0)throw 0;
+  return QS(`Après ${k} notes, la moyenne de Sacha est ${m}. Quelle note doit-il obtenir au contrôle suivant pour avoir ${t} de moyenne ?`,x,
+    `Il faut un total de ${k+1} × ${t} = ${(k+1)*t} points. Elle a déjà ${k} × ${m} = ${k*m} points : il manque ${(k+1)*t} − ${k*m} = ${x}.`,W2)});
+gen('n4-stat','pondtab','Moyenne d’un tableau d’effectifs',()=>{
+  const vals=GR.s([0,1,2,3,4,5]).slice(0,4).sort((a,b)=>a-b),N=GR.p([10,20,25]),eff=PART(N,4,12),S=vals.reduce((a,v,i)=>a+v*eff[i],0),m=S/N;
+  if(Math.round(m*100)!==m*100)throw 0;
+  return QS(`D'après le tableau, quel est le nombre moyen d'enfants par famille ?`,RN(m),`Moyenne = (${vals.map((v,i)=>v+' × '+eff[i]).join(' + ')}) ÷ ${N} = ${S} ÷ ${N} = ${F(m)}.`,
+    Object.assign({fig:{kind:'table',rows:[['Nombre d\'enfants',...vals.map(String)],['Nombre de familles',...eff.map(String)]],alt:'Tableau d\'effectifs'}},W2))});
+gen('n4-stat','medtab','Médiane d’un tableau d’effectifs',()=>{
+  const vals=[8,10,12,14,16].slice(0,GR.i(4,5)),eff=vals.map(()=>GR.i(1,7)),N=eff.reduce((a,b)=>a+b,0);if(N%2===0)throw 0;
+  const r=(N+1)/2;let c=0,med;for(let i=0;i<vals.length;i++){c+=eff[i];if(c>=r){med=vals[i];break}}
+  return QS(`D'après le tableau, quelle est la note médiane ?`,med,`Il y a ${N} notes (nombre impair) : la médiane est la ${r}e valeur. En cumulant les effectifs, la ${r}e note est ${med}.`,
+    Object.assign({fig:{kind:'table',rows:[['Note',...vals.map(String)],['Effectif',...eff.map(String)]],alt:'Tableau des notes'}},W2))});
+gen('n4-stat','aumoins','Pourcentage « au moins »',()=>{
+  const vals=[1,2,3,4,5],N=GR.p([20,25,40,50]),eff=PART(N,5,15);
+  const s=GR.i(2,4),n=eff.slice(s-1).reduce((a,b)=>a+b,0),p=n/N*100;
+  return QS(`Quel pourcentage des élèves a lu au moins ${s} livres ?`,RN(p),`Au moins ${s} : ${eff.slice(s-1).join(' + ')} = ${n} élèves sur ${N}. ${n} ÷ ${N} = ${F(n/N)}, soit ${F(p)} %.`,
+    Object.assign({unit:'%',fig:{kind:'table',rows:[['Livres lus',...vals.map(String)],['Élèves',...eff.map(String)]],alt:'Tableau du nombre de livres lus'}},W2))});
+gen('n4-stat','vf','Statistiques : vrai ou faux',()=>{
+  const L=[['Si on ajoute 2 à toutes les valeurs d\'une série, la moyenne augmente de 2.',true,'Chaque valeur augmente de 2, la somme augmente de 2 × N, donc la moyenne de 2.'],
+    ['Si on ajoute 2 à toutes les valeurs d\'une série, l\'étendue augmente de 2.',false,'Le maximum et le minimum augmentent tous deux de 2 : leur différence ne change pas.'],
+    ['La moyenne d\'une série est toujours une des valeurs de la série.',false,'Exemple : la moyenne de 1 et 2 est 1,5, qui n\'est pas dans la série.'],
+    ['Si 5 notes ont pour moyenne 12, leur somme vaut 60.',true,'Somme = moyenne × effectif = 12 × 5 = 60.'],
+    ['La médiane d\'une série de 10 valeurs rangées est la 5e valeur.',false,'Pour 10 valeurs, la médiane est la moyenne de la 5e et de la 6e.'],
+    ['Si on multiplie toutes les valeurs par 2, l\'étendue est multipliée par 2.',true,'Max et min sont doublés, donc leur différence aussi.'],
+    ['Une seule valeur très grande peut beaucoup changer la moyenne sans changer la médiane.',true,'La moyenne utilise toutes les valeurs ; la médiane dépend seulement du rang.'],
+    ['Une fréquence peut être supérieure à 1.',false,'Une fréquence est un effectif divisé par l\'effectif total : elle est entre 0 et 1 (entre 0 % et 100 %).']];
+  const [p,ok,e]=GR.p(L);return VF(p,ok,e)});
+gen('n4-stat','bars','Lire un diagramme en bâtons',()=>{
+  const lab=['10','11','12','13','14'],v=lab.map(()=>GR.i(1,7)),N=v.reduce((a,b)=>a+b,0),t=GR.i(0,1),k=GR.i(1,3),n=v.slice(k).reduce((a,b)=>a+b,0);
+  const fig={kind:'bars',values:v,labels:lab,ymax:8,xlabel:'Âge (ans)',ylabel:'Effectif',alt:'Diagramme en bâtons des âges'};
+  return t===0?QS('D\'après le diagramme, combien de personnes ont été interrogées ?',N,`On additionne les hauteurs : ${v.join(' + ')} = ${N}.`,{fig})
+    :QS(`D'après le diagramme, combien de personnes ont au moins ${lab[k]} ans ?`,n,`Au moins ${lab[k]} ans : ${v.slice(k).join(' + ')} = ${n}.`,{fig})});
+
+/* ---------- 4e : proportionnalité, pourcentages, vitesses ---------- */
+gen('n4-prop','taux','Pourcentage d’évolution',()=>{
+  const a=GR.p([20,25,40,50,60,80,120,150,200]),p=GR.p([5,10,15,20,25,30,40,50])*(GR.coin()?1:-1),b=a*(1+p/100);
+  return QS(`Un prix passe de ${a} € à ${F(b)} €. Quel est le pourcentage d'évolution ? (négatif pour une baisse)`,p,`Variation : ${F(b)} − ${a} = ${F(b-a)} €. ${F(b-a)} ÷ ${a} = ${F(p/100)}, soit ${F(p)} %.`,{unit:'%'})});
+gen('n4-prop','init','Retrouver un prix avant une évolution',()=>{
+  const p=GR.p([10,20,25,50]),up=GR.coin(),a=GR.p([40,60,80,120,160,200]),b=RN(a*(up?1+p/100:1-p/100));
+  return QS(`Après ${up?'une hausse':'une baisse'} de ${p} %, un article coûte ${F(b)} €. Quel était son prix avant (en €) ?`,a,
+    `${up?'Augmenter':'Diminuer'} de ${p} %, c'est multiplier par ${F(up?1+p/100:1-p/100)}. On fait l'opération inverse : ${F(b)} ÷ ${F(up?1+p/100:1-p/100)} = ${a} €. Appliquer ${up?'une baisse':'une hausse'} de ${p} % au nouveau prix est l'erreur classique.`,Object.assign({unit:'€'},W2))});
+gen('n4-prop','vmin','Vitesse à partir d’une durée en minutes',()=>{
+  const t=GR.p([10,12,15,20,30,40,45]),v=GR.p([12,15,18,24,30,36,48,60]),d=RN(v*t/60);
+  return QS(`Un cycliste parcourt ${F(d)} km en ${t} min. Quelle est sa vitesse moyenne en km/h ?`,v,`${t} min = ${F(t/60)} h. v = ${F(d)} ÷ ${F(t/60)} = ${v} km/h. Ou : en 60 min, il parcourt ${F(60/t)} fois plus, ${v} km.`,Object.assign({unit:'km/h'},W2))});
+gen('n4-prop','duree','Durée d’un trajet en heures et minutes',()=>{
+  const v=GR.p([40,60,80,90,120]),m=GR.p([15,20,30,45]),h=GR.i(1,3),d=RN(v*(h+m/60));if(d!==Math.round(d))throw 0;const dec=RN(h+m/60);
+  const dp=String(dec).split('.')[1];
+  return Q(`Une voiture roule à ${v} km/h. Combien de temps met-elle pour parcourir ${d} km ?`,O4(`${h} h ${m} min`,[`${h} h ${dp} min`,`${h+1} h ${m} min`,`${h} h ${60-m} min`],()=>`${h} h ${GR.p([10,25,40,50])} min`),
+    `t = ${d} ÷ ${v} = ${F(dec)} h. Or ${F(RN(dec-h))} h = ${F(RN(dec-h))} × 60 = ${m} min : la durée est ${h} h ${m} min (et non « ${h} h ${dp} min »).`,W2)});
+gen('n4-prop','echelle','Échelle d’une carte',()=>{
+  const e=GR.p([25000,50000,100000,200000]),c=GR.i(2,12)+GR.p([0,0.5]),km=RN(c*e/100000);
+  return QS(`Sur une carte à l'échelle 1/${F(e)}, deux villages sont à ${F(c)} cm. Quelle est la distance réelle en km ?`,km,`1 cm sur la carte représente ${F(e)} cm en réalité. ${F(c)} × ${F(e)} = ${F(c*e)} cm = ${F(km)} km.`,{unit:'km'})});
+gen('n4-prop','tabvf','Tableau de proportionnalité ?',()=>{
+  const k=GR.p([1.5,2,2.5,3,4,0.5]),x=GR.s([2,3,4,5,6,8,10]).slice(0,3).sort((a,b)=>a-b),ok=GR.coin(),y=x.map(v=>RN(v*k));if(!ok)y[2]=RN(y[2]+GR.p([-1,1,2]));
+  return VF(`Ce tableau est un tableau de proportionnalité : ${x.map((v,i)=>v+' → '+F(y[i])).join(' ; ')}.`,ok,ok?`On multiplie toujours par ${F(k)} : c'est un tableau de proportionnalité.`:`${x[0]} × ${F(k)} = ${F(y[0])} mais ${x[2]} × ${F(k)} = ${F(RN(x[2]*k))} ≠ ${F(y[2])} : le coefficient n'est pas le même.`)});
+
+/* ---------- 4e et 3e : Pythagore ---------- */
+gen(['n4-pyth','pyth'],'diag','Diagonale d’un rectangle',()=>{
+  const [a,b,c]=tri(),[A,B,C,D]=GR.p([['A','B','C','D'],['E','F','G','H'],['R','S','T','U']]);
+  return QS(`Un rectangle ${A}${B}${C}${D} a pour longueur ${Math.max(a,b)} cm et pour largeur ${Math.min(a,b)} cm. Combien mesure sa diagonale [${A}${C}] (en cm) ?`,c,
+    `Le triangle ${A}${B}${C} est rectangle en ${B}, donc d'après le théorème de Pythagore : ${A}${C}² = ${A}${B}² + ${B}${C}². ${A}${C}² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c} donc ${A}${C} = √${c*c} = ${c} cm.`,Object.assign({unit:'cm'},W2))});
+gen(['n4-pyth','pyth'],'mur','Échelle contre un mur',()=>{
+  const t=GR.p([[0.6,0.8,1],[1.2,1.6,2],[1.5,2,2.5],[0.9,1.2,1.5],[1.8,2.4,3],[0.7,2.4,2.5],[1,2.4,2.6]]),[p,h,L]=t;
+  return QS(`Une échelle de ${F(L)} m est posée contre un mur vertical. Son pied est à ${F(p)} m du mur. À quelle hauteur touche-t-elle le mur (en m) ?`,h,
+    `Le mur, le sol et l'échelle forment un triangle rectangle au pied du mur, donc d'après le théorème de Pythagore : ${F(L)}² = ${F(p)}² + h². h² = ${F(L*L)} − ${F(RN(p*p))} = ${F(RN(h*h))} donc h = √${F(RN(h*h))} = ${F(h)} m.`,Object.assign({unit:'m'},W2))});
+gen(['n4-pyth','pyth'],'recdec','Réciproque avec des décimaux',()=>{
+  const [a,b,c]=GR.p([[3,4,5],[5,12,13],[8,15,17],[6,8,10]]),k=GR.p([0.4,0.5,0.6,1.2,1.5]),ok=GR.coin(),A=RN(a*k),B=RN(b*k),C=ok?RN(c*k):RN(c*k+GR.p([-0.1,0.1,0.2])),[P,R,S]=GR.p([['R','S','T'],['E','F','G'],['L','M','N']]);
+  const lhs=RN(C*C),rhs=RN(A*A+B*B);
+  return VF(`Le triangle ${P}${R}${S} tel que ${P}${R} = ${F(A)} cm, ${R}${S} = ${F(B)} cm et ${P}${S} = ${F(C)} cm est rectangle.`,lhs===rhs,
+    `Le plus grand côté est [${P}${S}]. ${P}${S}² = ${F(C)}² = ${F(lhs)} et ${P}${R}² + ${R}${S}² = ${F(RN(A*A))} + ${F(RN(B*B))} = ${F(rhs)}. `+(lhs===rhs?`${P}${S}² = ${P}${R}² + ${R}${S}², donc d'après la réciproque du théorème de Pythagore, ${P}${R}${S} est rectangle en ${R}.`:`${P}${S}² ≠ ${P}${R}² + ${R}${S}², donc le triangle ${P}${R}${S} n'est pas rectangle.`),W2)});
+gen(['n4-pyth','pyth'],'arrondi','Hypoténuse arrondie au dixième',()=>{
+  const a=GR.i(3,12),b=GR.i(3,12),c=Math.sqrt(a*a+b*b);if(Number.isInteger(c)||a===b)throw 0;const r=Math.round(c*10)/10;
+  return QS(`Un triangle est rectangle, ses côtés de l'angle droit mesurent ${a} cm et ${b} cm. Longueur de l'hypoténuse, arrondie au dixième (en cm) ?`,r,
+    `D'après le théorème de Pythagore : hypoténuse² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${a*a+b*b}, donc hypoténuse = √${a*a+b*b} ≈ ${F(r)} cm.`,Object.assign({unit:'cm'},W2))});
+gen(['n4-pyth','pyth'],'redac','Rédaction : calculer l’hypoténuse',()=>{
+  const [a,b,c]=tri(),[A,B,C]=GR.p([['E','F','G'],['R','S','T'],['K','L','M'],['A','B','C']]);
+  return RD(`Rédige : le triangle ${A}${B}${C} est rectangle en ${A}, ${A}${B} = ${a} cm et ${A}${C} = ${b} cm. Calculer ${B}${C}.`,
+    [`Le triangle ${A}${B}${C} est rectangle en ${A},`,`donc d'après le théorème de Pythagore : ${B}${C}² = ${A}${B}² + ${A}${C}²`,`${B}${C}² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}`,`donc ${B}${C} = √${c*c} = ${c} cm.`],
+    'On cite l\'hypothèse (triangle rectangle), le théorème avec l\'égalité, on remplace par les valeurs, puis on conclut avec la racine carrée.',W2)});
+
+/* ---------- 3e : calcul numérique ---------- */
+gen('calc','puisneg','Puissance d’un négatif : (−a)ⁿ ou −aⁿ',()=>{
+  const a=GR.i(2,5),n=GR.p([2,3,4]),par=GR.coin(),v=par?(-a)**n:-(a**n);
+  return Q(`${par?`(−${a})${SUP(n)}`:`−${a}${SUP(n)}`} = ?`,O4(v,[-v,a*n*(v<0?-1:1),-a*n*(v<0?-1:1)]),
+    par?`L'exposant porte sur −${a} : (−${a})${SUP(n)} = ${Array(n).fill('(−'+a+')').join(' × ')} = ${F(v)}.`:`L'exposant porte seulement sur ${a} : −${a}${SUP(n)} = −(${Array(n).fill(a).join(' × ')}) = ${F(v)}.`)});
+gen('calc','fracprio','Fractions et priorités',()=>{
+  const b=GR.p([2,3,4,5,6]),d=GR.p([2,3,4,5]),f=GR.p([2,3,5,7]),a=GR.i(1,b-1),c=GR.i(1,6),e=GR.i(1,6),pn=c*e,pd=d*f,N=a*pd+pn*b,D=b*pd;
+  return Q(`${a}/${b} + ${c}/${d} × ${e}/${f} = ?`,O4(FQ(N,D),[FQ((a*d+c*b)*e,b*d*f),FQ(a+pn,b+pd),FQ(a*pd+pn,D)],()=>FQ(N+GR.i(1,5),D)),
+    `La multiplication d'abord : ${c}/${d} × ${e}/${f} = ${FQ(pn,pd)}. Puis on additionne : ${a}/${b} + ${FQ(pn,pd)} = ${FQ(N,D)}.`,W2)});
+gen('calc','racines','Racines carrées et Pythagore',()=>{
+  const m=GR.i(5,12),[p,q,r]=GR.p([[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);
+  return QS(`Calcule √${m*m} − √(${p}² + ${q}²)`,m-r,`√${m*m} = ${m} et √(${p}² + ${q}²) = √(${p*p} + ${q*q}) = √${r*r} = ${r}. Donc ${m} − ${r} = ${m-r}. Attention : √(${p}² + ${q}²) n'est pas ${p} + ${q}.`,W2)});
+
+/* ---------- 3e : arithmétique ---------- */
+gen('arith','lots','Nombre maximal de lots identiques',()=>{
+  const g=GR.p([6,8,9,12,14,15,18,21,24]),a=g*GR.i(2,9),b=g*GR.i(2,9);if(gcd(a,b)!==g||a===b)throw 0;const [o1,o2]=GR.p([['croissants','pains au chocolat'],['cahiers','stylos'],['billes rouges','billes bleues'],['roses','tulipes']]);
+  return GR.coin()
+    ?QS(`Avec ${a} ${o1} et ${b} ${o2}, on veut faire des lots identiques en utilisant tout. Quel est le nombre maximal de lots ?`,g,`Le nombre de lots doit diviser ${a} et ${b} : c'est leur plus grand diviseur commun, ${g}.`,W2)
+    :Q(`Avec ${a} ${o1} et ${b} ${o2}, on fait le maximum de lots identiques (${g} lots). Que contient chaque lot ?`,[`${a/g} ${o1} et ${b/g} ${o2}`,`${b/g} ${o1} et ${a/g} ${o2}`,`${g} ${o1} et ${g} ${o2}`,`${a/g+1} ${o1} et ${b/g+1} ${o2}`],`${a} ÷ ${g} = ${a/g} et ${b} ÷ ${g} = ${b/g}.`,W2)});
+gen('arith','rencontre','Deux événements périodiques',()=>{
+  const p=GR.p([4,6,8,9,10,12,14,15,18]),q=GR.p([6,8,10,12,15,20,24]);if(p>=q||q%p===0)throw 0;const l=p*q/gcd(p,q);
+  return QS(`Un bus passe toutes les ${p} minutes et un tram toutes les ${q} minutes. Ils partent ensemble à 8 h. Dans combien de minutes repartiront-ils ensemble pour la première fois ?`,l,
+    `On cherche le plus petit multiple commun à ${p} et ${q} : multiples de ${q} : ${[1,2,3,4,5,6].map(k=>k*q).filter(x=>x<=l).join(', ')}… ${l} est le premier divisible par ${p}.`,Object.assign({unit:'min'},W2))});
+gen('arith','carres','Paver un rectangle avec des carrés',()=>{
+  const g=GR.p([6,8,10,12,15,20,24,30]),a=g*GR.i(2,7),b=g*GR.i(2,7);if(gcd(a,b)!==g||a===b)throw 0;const nb=(a/g)*(b/g);
+  return GR.coin()
+    ?QS(`Un mur de ${a} cm sur ${b} cm est carrelé avec des carreaux carrés identiques, les plus grands possibles, sans découpe. Côté d'un carreau (en cm) ?`,g,`Le côté doit diviser ${a} et ${b} : c'est leur plus grand diviseur commun, ${g} cm.`,Object.assign({unit:'cm'},W2))
+    :QS(`Un mur de ${a} cm sur ${b} cm est carrelé avec des carreaux carrés de ${g} cm de côté. Combien faut-il de carreaux ?`,nb,`${a} ÷ ${g} = ${a/g} carreaux sur une ligne, ${b} ÷ ${g} = ${b/g} lignes : ${a/g} × ${b/g} = ${nb} carreaux.`,W2)});
+
+/* ---------- 3e : calcul littéral et équations ---------- */
+gen('litt','devdouble','Développer et réduire deux produits',()=>{
+  const k=GR.i(2,5),a=GR.i(1,4),b=GR.i(1,9),m=GR.i(2,5),c=GR.i(1,4),d=GR.i(1,9),X=k*a-m*c,C=-k*b+m*d;if(X===0)throw 0;
+  const ex=(x,c0)=>MX(x,'x')+(c0===0?'':c0>0?' + '+c0:' − '+(-c0));
+  return Q(`Développer et réduire ${k}(${MX(a,'x')} − ${b}) − ${m}(${MX(c,'x')} − ${d})`,O4(ex(X,C),[ex(X,-k*b-m*d),ex(k*a+m*c,C),ex(X,-k*b+d)]),
+    `${k}(${MX(a,'x')} − ${b}) = ${MX(k*a,'x')} − ${k*b} et −${m}(${MX(c,'x')} − ${d}) = ${MX(-m*c,'x')} + ${m*d} : le signe − change les deux signes de la parenthèse. Total : ${ex(X,C)}.`,W2)});
+gen('equa','probeq','Problème : périmètres égaux',()=>{
+  const a=GR.i(1,6),t=GR.coin();
+  return t?QS(`Un triangle équilatéral a pour côté x + ${a} et un carré a pour côté x. Pour quelle valeur de x ont-ils le même périmètre ?`,3*a,`3(x + ${a}) = 4x ⟺ 3x + ${3*a} = 4x ⟺ x = ${3*a}.`,W2)
+    :(()=>{const c=GR.i(Math.ceil((3*a+1)/2),3*a+6),x=2*c-3*a;return QS(`Un triangle équilatéral a pour côté x + ${a} et un rectangle a pour dimensions x et ${c}. Pour quelle valeur de x ont-ils le même périmètre ?`,x,`3(x + ${a}) = 2(x + ${c}) ⟺ 3x + ${3*a} = 2x + ${2*c} ⟺ x = ${2*c} − ${3*a} = ${x}.`,W2)})()});
+
+/* ---------- 3e : fonctions (tableur avec image, calculs d'images) ---------- */
+gen('fonc','imcarre','Image par une fonction du second degré',()=>{
+  const a=GR.i(2,6),b=GR.i(-5,5),x=GR.nz(-4,4),v=x*x-a*x+b;
+  const fx=`x² − ${a}x`+(b===0?'':b>0?` + ${b}`:` − ${-b}`);
+  return QS(`g(x) = ${fx}. Calcule g(${F(x)}).`,v,`g(${F(x)}) = ${PAR(x)}² − ${a} × ${PAR(x)}${b===0?'':b>0?' + '+b:' − '+(-b)} = ${x*x} ${-a*x>=0?'+ '+(-a*x):'− '+(a*x)}${b===0?'':b>0?' + '+b:' − '+(-b)} = ${F(v)}.`,W2)});
+gen('fonc','pointvf','Un point est-il sur la courbe ?',()=>{
+  const a=GR.nz(-4,4),b=GR.i(-6,6),x=GR.nz(-3,3),ok=GR.coin(),y=a*x+b+(ok?0:GR.nz(-2,2));
+  const fx=MX(a,'x')+(b===0?'':b>0?` + ${b}`:` − ${-b}`);
+  return VF(`Le point (${F(x)} ; ${F(y)}) est sur la droite représentant f(x) = ${fx}.`,ok,`f(${F(x)}) = ${a} × ${PAR(x)}${b===0?'':b>0?' + '+b:' − '+(-b)} = ${F(a*x+b)}. `+(ok?'C\'est l\'ordonnée du point : il est sur la droite.':`${F(a*x+b)} ≠ ${F(y)} : le point n'est pas sur la droite.`))});
+gen('fonc','sheetim','Tableur : image ou antécédent dans une feuille de calcul',()=>{
+  const a=GR.nz(-3,4),b=GR.i(-5,5),xs=[-2,-1,0,1,2,3],ys=xs.map(x=>a*x+b);if(new Set(ys).size<6)throw 0;const k=GR.i(0,5),im=GR.coin();
+  const fig=SHEET([['x',...xs.map(F)],['f(x)',...ys.map(F)]],'B2',`=${a}*B1${b===0?'':b>0?'+'+b:b}`.replace('=1*','=').replace('=-1*','=-'),'Tableur : valeurs de x en ligne 1, images en ligne 2');
+  return im?QS(`D'après la feuille de calcul, quelle est l'image de ${F(xs[k])} par f ?`,ys[k],`On lit dans la colonne où x = ${F(xs[k])} : f(${F(xs[k])}) = ${F(ys[k])}.`,{fig})
+    :QS(`D'après la feuille de calcul, quel est l'antécédent de ${F(ys[k])} par f ?`,xs[k],`On cherche ${F(ys[k])} dans la ligne 2, puis on lit x au-dessus : ${F(xs[k])}.`,{fig})});
+gen('fonc','sheetform','Tableur : formule à étirer',()=>{
+  const a=GR.i(2,6),b=GR.i(1,9),xs=[0,1,2,3,4];
+  const fig=SHEET([['x',...xs.map(String)],['f(x)','?','','','','']],'B2','','Tableur : x en ligne 1, cellule B2 à compléter');
+  return Q(`On veut calculer f(x) = ${a}x + ${b} en B2, puis étirer vers la droite. Quelle formule saisir en B2 ?`,[`=${a}*B1+${b}`,`=${a}*B2+${b}`,`=${a}*A1+${b}`,`=${a}x+${b}`],`La valeur de x est dans la même colonne, ligne 1 : B1. On écrit =${a}*B1+${b} (le signe × est * dans un tableur).`,{fig})});
+
+/* ---------- 3e : triangles semblables ---------- */
+gen('semb','long','Longueur dans deux triangles semblables',()=>{
+  const k=GR.p([1.5,2,2.5,3,0.5]),[a,b]=[GR.i(2,9),GR.i(2,9)];if(a===b)throw 0;const A=RN(a*k),B=RN(b*k);
+  return QS(`Les triangles RST et UVW sont semblables : RS = ${a} cm correspond à UV = ${F(A)} cm, et ST = ${b} cm correspond à VW. Combien mesure VW (en cm) ?`,B,
+    `Rapport : ${F(A)} ÷ ${a} = ${F(k)}. Les longueurs sont proportionnelles : VW = ${b} × ${F(k)} = ${F(B)} cm.`,Object.assign({unit:'cm'},W2))});
+gen('semb','angles','Semblables grâce aux angles ?',()=>{
+  const a=GR.i(25,80),b=GR.i(25,90),c=180-a-b;if(c<15)throw 0;const ok=GR.coin(),d=ok?c:c+GR.p([-5,5,10]);
+  return VF(`Un triangle a deux angles de ${a}° et ${b}°, un autre deux angles de ${a}° et ${d}°. Ces triangles sont semblables.`,ok,
+    `Troisième angle du premier : 180 − ${a} − ${b} = ${c}°. `+(ok?`Les deux triangles ont des angles de ${a}°, ${b}° et ${c}° : ils sont semblables.`:`Le second a des angles de ${a}°, ${d}° et ${180-a-d}° : ils ne sont pas les mêmes, pas semblables.`))});
+gen('semb','cotes','Semblables grâce aux longueurs ?',()=>{
+  const s=GR.p([[3,4,6],[4,5,7],[2,3,4],[5,6,8],[4,6,7]]),k=GR.p([1.5,2,2.5,3]),ok=GR.coin(),t=s.map(x=>RN(x*k));if(!ok)t[2]=RN(t[2]+GR.p([-1,1]));
+  return VF(`Un triangle de côtés ${s.join(' ; ')} cm et un triangle de côtés ${t.map(F).join(' ; ')} cm sont semblables.`,ok,
+    ok?`Les rapports sont égaux : ${t.map((v,i)=>F(v)+' ÷ '+s[i]).join(' = ')} = ${F(k)}.`:`${F(t[0])} ÷ ${s[0]} = ${F(k)} mais ${F(t[2])} ÷ ${s[2]} = ${F(RN(t[2]/s[2]))} : les longueurs ne sont pas proportionnelles.`)});
+
+/* ---------- Symétrie axiale en 5e : les figures générées de 6e servent aussi en révision ---------- */
+(GENS['n6-sym']||[]).filter(g=>/Figure/.test(g.label)).forEach(g=>gen('n5-sym','ax-'+g.id.split('-').pop(),g.label.replace('symétrie axiale','symétrie axiale (rappel)'),g.make));
+
 /* Prépare une question générée comme les questions fixes (type, temps, identifiant) */
 function genEstTime(q,base){const W=t=>String(t).replace(/⟦([^|]*)\|([^⟧]*)⟧/g,'$1 $2').split(/\s+/).filter(Boolean).length,r5=x=>Math.ceil(x/5)*5,b={qcm:14,vf:9,jauge:14,saisie:18,ordre:10};
   const wo=q.type==='qcm'?W(q.opts.join(' ')):0;return Math.min(60,Math.max(q.time||base,r5((b[q.type]||14)+0.5*W(q.prompt)+0.4*wo+(q.fig?6:0))))}
@@ -4405,7 +5006,7 @@ function genMake(g,ch){for(let k=0;k<40;k++){let q;try{q=g.make()}catch(e){conti
   const mn=t=>typeof t==='string'?t.replace(/(^|[^\w\d′²³)])-(?=\d)/g,'$1−'):t;
   q.prompt=mn(q.prompt);q.exp=mn(q.exp);q.opts=q.opts.map(mn);if(q.items)q.items=q.items.map(mn);
   // Chapitres « Automatismes » : chrono court, comme une question flash (15 à 45 s selon la longueur de l'énoncé)
-  q.time=ch.dom==='Automatismes'?Math.max(q.time>30?q.time:15,Math.min(45,genEstTime(Object.assign({},q,{time:0}),0))):genEstTime(q,ch.time||30);q.id=g.id+'~'+Math.random().toString(36).slice(2,8);return q}return null}
+  q.time=ch.dom==='Automatismes'?Math.max(q.time>30?q.time:15,Math.min(45,genEstTime(Object.assign({},q,{time:0}),0))):genEstTime(q,ch.time||30);if(ch.lvl==='5e'&&spoilQ(q))continue;if(q.w>1)q.time=Math.max(q.time,q.w===3?90:60);q.id=g.id+'~'+Math.random().toString(36).slice(2,8);return q}return null}
 
 /* ================= Utilitaires ================= */
 const HOST_PREFIX='arenemaths-salle-';
@@ -4838,7 +5439,7 @@ function initHome(){
 }
 
 /* ================= Banque : vérifier les questions ================= */
-function figHTML(f,posOf=i=>i){return f.kind==='graph'?renderGraph(f):f.kind==='bars'?renderBars(f):f.kind==='table'?renderTable(f):renderFig(f,posOf)}
+function figHTML(f,posOf=i=>i){return f.kind==='graph'?renderGraph(f):f.kind==='bars'?renderBars(f):f.kind==='table'?renderTable(f):f.kind==='sheet'?renderSheet(f):renderFig(f,posOf)}
 function answerHTML(q){
   if(q.type==='qcm'||q.type==='vf')return `<ul>${q.opts.map((o,i)=>`<li class="${i===q.ok?'good':''}">${i===q.ok?'✓ ':''}${fmt(o??`${q.pick} ${LET[i]}`)}</li>`).join('')}</ul>`;
   if(q.type==='jauge')return `<ul><li class="good">✓ Réponse : ${numFR(q.ans)}${q.unit?' '+esc(q.unit):''}${q.tol?` (à ±${numFR(q.tol)} près)`:''}</li><li>Curseur de ${numFR(q.min)} à ${numFR(q.max)}, pas de ${numFR(q.step)}. Points partiels jusqu'à ±${numFR(q.tol+q.spread)}.</li></ul>`;
@@ -4858,7 +5459,7 @@ function openBank(chId){
   const ch=CHAPTERS.find(c=>c.id===chId);
   $('#bankList').innerHTML=ch.questions.map((q,k)=>{const on=!st.off.has(q.id);
     return `<article class="card qcard${on?'':' offq'}"><div>
-      <div class="tools"><span class="pill qtype">${typeLabel(q)}</span><span class="pill">${q.time} s</span><span class="pill">n° ${k+1}</span>
+      <div class="tools"><span class="pill qtype">${typeLabel(q)}</span><span class="pill">${q.time} s</span><span class="pill">n° ${k+1}</span>${q.w>1?`<span class="pill qmult">×${q.w}</span>`:''}${q.src?`<span class="pill srcpill">${esc(q.src)}</span>`:''}
       <label class="switch" style="margin-left:auto"><input type="checkbox" id="use-${q.id}" data-id="${q.id}" ${on?'checked':''}>Utiliser en partie</label></div>
       <p class="qp">${fmt(q.prompt)}</p>${answerHTML(q)}<p class="ex"><b>Explication :</b> ${fmt(q.exp.replace(/\{(\d)\}/g,(m,d)=>LET[+d]))}</p></div>
       ${q.fig?`<div class="mini">${figHTML(q.fig)}</div>`:'<div></div>'}</article>`}).join('');
@@ -4870,7 +5471,7 @@ function openBank(chId){
   if(gens.length){
     $('#bankList').insertAdjacentHTML('beforeend',`<h3 class="banksec">Questions générées <span class="hint">Nouvelles valeurs à chaque partie : bonne réponse calculée, distracteurs tirés des erreurs fréquentes.</span></h3>`+gens.map(g=>`<article class="card qcard gcard${st.off.has(g.id)?' offq':''}" data-g="${g.id}"></article>`).join(''));
     const drawG=el=>{const g=gens.find(x=>x.id===el.dataset.g),q=genMake(g,ch),on=!st.off.has(g.id);if(!q)return;
-      el.innerHTML=`<div><div class="tools"><span class="pill qtype">${typeLabel(q)}</span><span class="pill genpill">Modèle</span><span class="pill">${q.time} s</span>
+      el.innerHTML=`<div><div class="tools"><span class="pill qtype">${typeLabel(q)}</span><span class="pill genpill">Modèle</span><span class="pill">${q.time} s</span>${q.w>1?`<span class="pill qmult">×${q.w}</span>`:''}
         <label class="switch" style="margin-left:auto"><input type="checkbox" id="use-${g.id}" data-g="${g.id}" ${on?'checked':''}>Utiliser en partie</label></div>
         <p class="gname">${esc(g.label)}</p><p class="qp">${fmt(q.prompt)}</p>${answerHTML(q)}<p class="ex"><b>Explication :</b> ${fmt(q.exp.replace(/\{(\d)\}/g,(m,d)=>LET[+d]))}</p>
         <button class="btn small" type="button" data-again>Autre exemple</button></div>${q.fig?`<div class="mini">${figHTML(q.fig)}</div>`:'<div></div>'}`;
@@ -5016,21 +5617,34 @@ function updateAnswered(){const on=online(),a=on.filter(p=>p.ans).length;$('#ans
 function startGame(custom){
   initAudio();clearLater();
   const chs=lvlChs().filter(c=>st.sel.has(c.id));
-  const pools=Array.isArray(custom)?[custom.slice()]:chs.map(c=>shuffle([...activeQs(c),...genQs(c)]).map(q=>({q,ch:c})));
+  /* Mémoire anti-répétition (sur cet appareil) : les questions jamais posées ou posées il y a longtemps passent en premier */
+  const seen=store.get('arene-vu',{}),now=Date.now(),keyOf=q=>q.gen||q.id;
+  const fresh=list=>list.map(x=>({x,t:(seen[keyOf(x.q)]||0)+Math.random()*864e5})).sort((a,b)=>a.t-b.t).map(o=>o.x);
+  const usedP=new Set();   // une question présente dans deux chapitres (extraits du brevet) n'est tirée qu'une fois
+  const pools=Array.isArray(custom)?[custom.slice()]:chs.map(c=>fresh(shuffle([...activeQs(c),...genQs(c)]).map(q=>({q,ch:c}))).filter(x=>x.q.gen||(!usedP.has(x.q.prompt)&&usedP.add(x.q.prompt))));
   const total=pools.reduce((a,p)=>a+p.length,0),want=Array.isArray(custom)?total:Math.min(st.count,total);
   if(!want)return;
-  let picked=[];
-  while(picked.length<want){for(const p of shuffle(pools)){if(p.length&&picked.length<want)picked.push(p.shift())}}
+  let picked=[];const nGen={},isW=x=>(x.q.w||1)>1,capW=Math.max(2,Math.round(want/4));let nW=0;   // au plus une question délicate sur quatre
+  while(picked.length<want){let moved=false;
+    for(const p of shuffle(pools)){if(picked.length>=want)break;const i=p.findIndex(x=>(!x.q.gen||(nGen[x.q.gen]||0)<2)&&(!isW(x)||nW<capW));if(i<0)continue;
+      const [x]=p.splice(i,1);if(x.q.gen)nGen[x.q.gen]=(nGen[x.q.gen]||0)+1;if(isW(x))nW++;picked.push(x);moved=true}
+    if(!moved)for(const p of shuffle(pools)){if(p.length&&picked.length<want)picked.push(p.shift())}}
+  /* Comptes double et triple : au moins une question délicate ou un extrait de brevet sur six, si les chapitres en contiennent */
+  if(st.bonus&&want>=4&&!Array.isArray(custom)){const target=Math.max(1,Math.round(want/6));nW=picked.filter(isW).length;
+    for(const x of shuffle(pools.flat().filter(isW))){if(nW>=target)break;let k=picked.findIndex(y=>!isW(y)&&y.ch.id===x.ch.id);if(k<0)k=picked.findIndex(y=>!isW(y));if(k<0)break;picked[k]=x;nW++}}
   picked=shuffle(picked);
   for(let i=1;i<picked.length;i++){const g=picked[i].q.gen;if(g&&g===picked[i-1].q.gen){const j=picked.findIndex((x,k)=>k>i&&x.q.gen!==g);if(j>0)[picked[i],picked[j]]=[picked[j],picked[i]]}}
   st.order=picked.map(x=>{const q=x.q;let disp=null;
     if(q.type==='ordre'){do{disp=shuffle(q.items.map((_,i)=>i))}while(disp.every((v,i)=>v===i))}
     return {q,ch:x.ch,perm:q.type==='vf'?[0,1]:shuffle([0,1,2,3]),disp,mult:1}});
   if(st.bonus&&want>=4){
-    const nD=Math.max(1,Math.round(want/6));
-    shuffle(Array.from({length:want-2},(_,i)=>i+1)).slice(0,nD).forEach(i=>st.order[i].mult=2);
-    st.order[want-1].mult=3;
+    st.order.forEach(o=>o.mult=Math.min(3,o.q.w||1));
+    if(!st.order.some(o=>o.mult>1)){const nD=Math.max(1,Math.round(want/6));shuffle(Array.from({length:want-2},(_,i)=>i+1)).slice(0,nD).forEach(i=>st.order[i].mult=2)}
+    const i3=st.order.findIndex(o=>o.mult===3);   // la question la plus difficile (×3) sert de finale ; sinon la dernière compte triple
+    if(i3>=0){const [o]=st.order.splice(i3,1);st.order.push(o)}else{st.order[want-1].mult=3;st.order[want-1].fin=true}
   }
+  if(!Array.isArray(custom)){st.order.forEach(o=>seen[keyOf(o.q)]=now);const ks=Object.keys(seen);
+    if(ks.length>3000)ks.sort((a,b)=>seen[a]-seen[b]).slice(0,ks.length-3000).forEach(k=>delete seen[k]);store.set('arene-vu',seen)}
   const keep=st.mode==='live';
   if(st.mode==='classe')st.players=st.teams.map((n,i)=>({name:(n||'').trim()||('Équipe '+(i+1)),key:'t'+i,av:i*5%AV.length,score:0,streak:0,delta:0,right:0}));
   if(keep)st.players=st.players.filter(p=>p.online).map(p=>Object.assign(p,{score:0,streak:0,delta:0,ans:null,right:0,last:null}));
@@ -5080,7 +5694,7 @@ function ask(){
   [...$('#dots').children].forEach((d,k)=>d.className=(k<st.i?'done':k===st.i?'now':'')+(st.order[k].mult>1?' x2':''));
   $('#qtype').textContent=typeLabel(q);
   $('#quiz').classList.toggle('solopanel',(st.mode==='solo'&&q.type!=='qcm'&&q.type!=='vf')||!!q.redac);$('#quiz').classList.toggle('redacq',!!q.redac);$('#quiz').classList.toggle('hasfig',!!q.fig);
-  $('#qmult').hidden=c.mult<2;$('#qmult').textContent=c.mult===3?'Finale ×3':'Compte double ×2';
+  $('#qmult').hidden=c.mult<2;$('#qmult').textContent=c.mult===3?(c.fin?'Finale ×3':'Compte triple ×3'):'Compte double ×2';
   const area=$('#boardArea');
   const showPromptTop=!!q.fig;
   $('#prompt').innerHTML=showPromptTop?fmt(q.prompt):'';
@@ -5094,6 +5708,7 @@ function ask(){
       redac:live?'Remets les étapes de la rédaction dans l\u2019ordre sur ton téléphone':team?'Écris l\u2019ordre des lettres sur l\u2019ardoise':'Fais glisser les étapes pour rédiger la solution'}[typeKey(q)];
     area.innerHTML=`<div class="bigq"><p>${fmt(q.prompt)}</p>${how?`<span class="bigq-how">${esc(how)}</span>`:''}</div>`;
   }
+  if(q.src)(area.querySelector('.paper,.bigq')||area).insertAdjacentHTML('beforeend',`<p class="srcline">${esc(q.src)}</p>`);
   renderAnswerArea(c);
   if(st.bossOn)bossView($('#bossBox'),bossState());else $('#bossBox').hidden=true;
   requestAnimationFrame(()=>fitText($('#quiz')));
@@ -5106,7 +5721,7 @@ function ask(){
   st.rivals.forEach(b=>{b.plan=null;b.delta=0});st.solo.delta=0;drawRivals(false);
   const go=()=>{if(st.phase!=='ask'||cur()!==c)return;st.t0=performance.now();st.lastSec=null;if(st.mode==='live')broadcast(payload());if(st.rivals.length)botPlan(c);cancelAnimationFrame(st.raf);musicStart();loop()};
   const steps=[];
-  if(c.mult>1)steps.push(()=>{sfx.bonus();return showSplash(c.mult===3?'×3':'×2',c.mult===3?'Grande finale : points triplés':'Compte double : points doublés','',1700)});
+  if(c.mult>1)steps.push(()=>{sfx.bonus();return showSplash(c.mult===3?'×3':'×2',c.fin?'Grande finale : points triplés':(q.src?'Extrait de brevet : points ':'Question délicate : points ')+(c.mult===3?'triplés':'doublés'),'',1700)});
   if(!st.seenTypes.has(typeKey(q))){st.seenTypes.add(typeKey(q));steps.push(()=>{sfx.whoosh();return showSplash(typeLabel(q),{vf:'Deux réponses possibles',jauge:'Place le point au bon endroit',saisie:'Tape le nombre exact',ordre:'Touche les éléments dans le bon ordre',redac:'Fais glisser les étapes pour rédiger la solution'}[typeKey(q)],'type',1500)})}
   if(st.i===st.order.length-1&&st.order.length>1&&c.mult<3)steps.unshift(()=>{sfx.bonus();return showSplash('Dernière question','Tout se joue maintenant','type',1500)});
   if(st.i===0)steps.unshift(countdown);
@@ -5254,7 +5869,7 @@ function showRank(){
     let sus='';const left=st.order.length-st.i-1,nx=st.order[st.i+1];
     if(sorted.length>1&&sorted[0].score>0){const a=sorted[0],b=sorted[1],g=a.score-b.score;
       if(prev.length&&prev[0]!==a.key)sus=`${a.name} prend la tête !`;else if(g===0)sus=`Égalité parfaite en tête : ${a.name} et ${b.name} !`;else if(g<=1500)sus=`Seulement ${fr(g)} pts entre ${a.name} et ${b.name} !`}
-    const sub=left===1?(nx.mult===3?'Plus qu’une question : la grande finale, points triplés !':'Plus qu’une question !'):nx.mult===2?'Prochaine question : compte double !':left<=3?`Plus que ${left} questions.`:'';
+    const sub=left===1?(nx.mult===3?'Plus qu’une question : la grande finale, points triplés !':'Plus qu’une question !'):nx.mult===3?'Prochaine question : compte triple !':nx.mult===2?'Prochaine question : compte double !':left<=3?`Plus que ${left} questions.`:'';
     if(sus||sub)ex.insertAdjacentHTML('beforeend',`<div class="suspense">${esc(sus||sub)}${sus&&sub?`<small>${esc(sub)}</small>`:''}</div>`);
   }
   $('#lb').innerHTML=shown.map((p,k)=>{const old=prev.indexOf(p.key),up=old>k&&prev.length?old-k:0;
